@@ -1,0 +1,474 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme inline {
+  --font-cafe: Figtree, sans-serif;
+  --font-editorial: "Young Serif", Georgia, serif;
+  --color-cafe-bg: var(--bg);
+  --color-cafe-alt: var(--bg-alt);
+  --color-cafe-brass: var(--brass);
+  --color-cafe-brass-soft: var(--brass-soft);
+  --color-cafe-glass: var(--surface-glass);
+  --color-cafe-ink: var(--ink);
+  --color-cafe-muted: var(--ink-muted);
+  --color-cafe-surface: var(--surface);
+  --color-cafe-terracotta: var(--terracotta);
+  --color-cafe-terracotta-hover: var(--terracotta-hover);
+}
+
+@custom-variant tablet (@media (max-width: 960px));
+@custom-variant tablet-only (@media (720px < width <= 960px));
+@custom-variant phone (@media (max-width: 720px));
+
+
+  /* -------------------------------------------------------------------------
+     1. Warm Espresso & Parchment Editorial Design Tokens
+     ------------------------------------------------------------------------- */
+  :root {
+    --bg: #F6F1EA;
+    --bg-alt: #EFE8DE;
+    --surface: #FCF9F4;
+    --surface-glass: rgba(246, 241, 234, 0.80);
+    --ink: #241914;
+    --ink-muted: #655248;
+    --terracotta: #B84A32;
+    --terracotta-hover: #9E3C26;
+    --brass: #9A6B2F;
+    --brass-soft: rgba(154, 107, 47, 0.12);
+    --ring-color: rgba(110, 62, 32, 0.20);
+    --ring-color-active: rgba(138, 62, 32, 0.28);
+    --line: rgba(36, 25, 20, 0.13);
+    --line-strong: rgba(36, 25, 20, 0.24);
+    --shadow: rgba(36, 25, 20, 0.08);
+    --shadow-lg: rgba(36, 25, 20, 0.13);
+    --rain-rgb: 92, 68, 52;
+    --map-bg: #EAE1D5;
+    --map-road: #F8F4EE;
+    --map-park: #D6DFCC;
+    --map-water: #C7D7DE;
+    color-scheme: light;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #18120F;
+      --bg-alt: #211915;
+      --surface: #231B16;
+      --surface-glass: rgba(24, 18, 15, 0.82);
+      --ink: #EFE6DC;
+      --ink-muted: #B6A496;
+      --terracotta: #D15C42;
+      --terracotta-hover: #E06B50;
+      --brass: #D9A75A;
+      --brass-soft: rgba(217, 167, 90, 0.15);
+      --ring-color: rgba(217, 167, 90, 0.18);
+      --ring-color-active: rgba(209, 92, 66, 0.30);
+      --line: rgba(239, 230, 220, 0.13);
+      --line-strong: rgba(239, 230, 220, 0.24);
+      --shadow: rgba(0, 0, 0, 0.32);
+      --shadow-lg: rgba(0, 0, 0, 0.48);
+      --rain-rgb: 217, 198, 178;
+      --map-bg: #2A211C;
+      --map-road: #3A2E27;
+      --map-park: #263126;
+      --map-water: #20313A;
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #18120F;
+    --bg-alt: #211915;
+    --surface: #231B16;
+    --surface-glass: rgba(24, 18, 15, 0.82);
+    --ink: #EFE6DC;
+    --ink-muted: #B6A496;
+    --terracotta: #D15C42;
+    --terracotta-hover: #E06B50;
+    --brass: #D9A75A;
+    --brass-soft: rgba(217, 167, 90, 0.15);
+    --ring-color: rgba(217, 167, 90, 0.18);
+    --ring-color-active: rgba(209, 92, 66, 0.30);
+    --line: rgba(239, 230, 220, 0.13);
+    --line-strong: rgba(239, 230, 220, 0.24);
+    --shadow: rgba(0, 0, 0, 0.32);
+    --shadow-lg: rgba(0, 0, 0, 0.48);
+    --rain-rgb: 217, 198, 178;
+    --map-bg: #2A211C;
+    --map-road: #3A2E27;
+    --map-park: #263126;
+    --map-water: #20313A;
+    color-scheme: dark;
+  }
+
+  @layer base {
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16.5px/1.62 Figtree, system-ui, -apple-system, sans-serif;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    h1, h2, h3, .serif {
+      @apply m-0 font-editorial leading-[1.08] font-normal tracking-[-0.015em];
+    }
+
+    h1 {
+      @apply text-[clamp(2.8rem,6.2vw,5.1rem)];
+    }
+    h2 {
+      @apply text-[clamp(2rem,3.8vw,2.75rem)];
+    }
+    h3 {
+      @apply text-[1.32rem];
+    }
+
+    p { margin: 0; }
+  }
+
+  .container {
+    @apply relative z-[1] mx-auto my-0 w-full max-w-[1180px] px-[24px];
+  }
+
+  /* -------------------------------------------------------------------------
+     2. Sticky Glass Navbar
+     ------------------------------------------------------------------------- */
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-[8px] rounded-[999px] px-[22px] py-[11px] font-cafe text-[0.92rem] leading-none font-semibold whitespace-nowrap no-underline [border:1px_solid_transparent] [transition:transform_.18s_ease,background-color_.2s_ease,border-color_.2s_ease,box-shadow_.2s_ease];
+  }
+
+  .btn:hover {
+    @apply [transform:translateY(-1px)];
+  }
+
+  .btn-primary {
+    @apply bg-cafe-terracotta text-[#fcf9f4] [box-shadow:0_6px_18px_rgba(184,74,50,.24)];
+  }
+
+  .btn-primary:hover {
+    @apply bg-cafe-terracotta-hover;
+  }
+
+  .btn-secondary {
+    @apply border-[color:var(--line-strong)] bg-cafe-surface text-cafe-ink;
+  }
+
+  .btn-secondary:hover {
+    @apply border-cafe-brass;
+  }
+
+  .btn-sm {
+    @apply px-[16px] py-[9px] text-[0.85rem];
+  }
+
+  /* -------------------------------------------------------------------------
+     4. Generic Section Layout
+     ------------------------------------------------------------------------- */
+  section.band-alt { background: rgba(239, 232, 222, 0.78); }
+  :root[data-theme="dark"] section.band-alt { background: rgba(33, 25, 21, 0.78); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) section.band-alt { background: rgba(33, 25, 21, 0.78); }
+  }
+
+  /* -------------------------------------------------------------------------
+     5. Our Story & Craft Section
+     ------------------------------------------------------------------------- */
+  .highlight-card h3 {
+    @apply mb-[4px] text-[1.15rem];
+  }
+  .highlight-card p {
+    @apply text-[0.92rem] text-cafe-muted;
+  }
+
+  /* -------------------------------------------------------------------------
+     6. Interactive Brewing Menu Section + Espresso Ring Stamp
+     ------------------------------------------------------------------------- */
+  .tab-btn {
+    @apply cursor-pointer rounded-[999px] border-0 bg-transparent px-[16px] py-[8px] font-cafe text-[0.85rem] leading-none font-semibold text-cafe-muted [transition:background-color_.2s_ease,color_.2s_ease];
+    @variant phone {
+      @apply min-h-[44px] min-w-0 rounded-[13px] px-[4px] py-[6px] leading-[1.25] wrap-anywhere;
+    }
+  }
+
+  .tab-btn:hover {
+    @apply text-cafe-ink;
+  }
+  .tab-btn[aria-selected="true"] {
+    @apply bg-cafe-surface text-cafe-ink [box-shadow:0_2px_8px_var(--shadow)];
+  }
+
+  .drink-card {
+    @apply relative flex cursor-pointer flex-col justify-between gap-[16px] overflow-hidden rounded-[20px] bg-cafe-surface p-[22px] text-left text-inherit [border:1px_solid_var(--line)] [font:inherit] [box-shadow:0_3px_12px_var(--shadow)] [transition:transform_.2s_ease,border-color_.2s_ease,box-shadow_.2s_ease];
+  }
+
+  /* Organic hand-crafted Espresso Ring Stain SVG behind each drink card */
+  .espresso-ring {
+    position: absolute;
+    right: -28px;
+    bottom: -34px;
+    width: 170px;
+    height: 170px;
+    pointer-events: none;
+    color: var(--ring-color);
+    opacity: 0;
+    transform: scale(0.84) rotate(-14deg);
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                color 0.35s ease;
+    z-index: 0;
+  }
+
+  .drink-card:hover .espresso-ring {
+    opacity: 0.85;
+    transform: scale(1) rotate(-4deg);
+  }
+
+  .drink-card[aria-pressed="true"] .espresso-ring {
+    opacity: 1;
+    color: var(--ring-color-active);
+    transform: scale(1.06) rotate(8deg);
+  }
+
+  .drink-card:hover {
+    @apply border-cafe-brass [transform:translateY(-3px)] [box-shadow:0_10px_26px_var(--shadow-lg)];
+  }
+
+  .drink-card[aria-pressed="true"] {
+    @apply border-cafe-terracotta [box-shadow:0_0_0_2px_rgba(184,74,50,.22),0_10px_26px_var(--shadow-lg)];
+  }
+
+  .drink-card[aria-pressed="true"] .drink-title {
+    @apply text-cafe-terracotta;
+  }
+
+  .drink-card[aria-pressed="true"] .pour-pill {
+    @apply bg-cafe-terracotta text-[#fcf9f4];
+  }
+
+  /* -------------------------------------------------------------------------
+     7. Hot Snacks & Monsoon Bites Section
+     ------------------------------------------------------------------------- */
+  .snack-head h3 {
+    @apply text-[1.18rem];
+  }
+  .snack-card p {
+    @apply text-[0.92rem] text-cafe-muted;
+  }
+
+  /* -------------------------------------------------------------------------
+     8. Atmosphere & Experience + Interactive Vinyl Record Player
+     ------------------------------------------------------------------------- */
+  .vibe-icon svg {
+    @apply size-[22px];
+  }
+  .vibe-card p {
+    @apply text-[0.94rem] text-cafe-muted;
+  }
+
+  /* Interactive 33⅓ RPM Vinyl Turntable */
+  .turntable-btn:hover .vinyl-disc {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34);
+  }
+
+  .vinyl-disc {
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    position: relative;
+    background:
+      radial-gradient(circle at 50% 50%, #1c1613 0 18%, transparent 18.5%),
+      repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.055) 0 1px, rgba(0, 0, 0, 0.25) 1px 3.5px),
+      conic-gradient(from 40deg, #1b1512, #2d231e, #18120f, #2f241f, #1b1512);
+    border: 2px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+    @apply flex items-center justify-center;
+    transition: box-shadow 0.25s ease;
+    animation: vinylSpin 3.2s linear infinite;
+    animation-play-state: paused;
+  }
+
+  .turntable-btn[aria-pressed="true"] .vinyl-disc {
+    animation-play-state: running;
+  }
+
+  @keyframes vinylSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .vinyl-label {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #e07b5a, var(--terracotta) 65%, #7a2b1c);
+    border: 1.5px solid #e6c687;
+    @apply flex flex-col items-center justify-center;
+    text-align: center;
+    color: #fcf9f4;
+    font-size: 4.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.15;
+    position: relative;
+  }
+
+  .vinyl-spindle {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #f6f1ea;
+    margin: 2px auto;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Articulated Tonearm */
+  .tonearm {
+    position: absolute;
+    top: 4px;
+    right: -4px;
+    width: 36px;
+    height: 58px;
+    pointer-events: none;
+    transform-origin: 28px 10px;
+    transform: rotate(-18deg);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .turntable-btn[aria-pressed="true"] .tonearm {
+    transform: rotate(16deg);
+  }
+
+  .vinyl-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--line-strong);
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .vinyl-player.is-playing .vinyl-status {
+    color: var(--terracotta);
+  }
+
+  .vinyl-player.is-playing .vinyl-dot {
+    background: var(--terracotta);
+    box-shadow: 0 0 0 4px rgba(184, 74, 50, 0.22);
+    animation: pulseDot 1.6s ease-in-out infinite;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.25); opacity: 0.75; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vinyl-disc,
+    .vinyl-player.is-playing .vinyl-dot {
+      animation: none !important;
+    }
+    .tonearm,
+    .espresso-ring {
+      transition: none !important;
+    }
+  }
+
+  /* -------------------------------------------------------------------------
+     9. Customer Notes / Testimonials
+     ------------------------------------------------------------------------- */
+  .quote-card blockquote {
+    @apply m-0 font-editorial text-[1.12rem] leading-[1.48];
+  }
+
+  .quote-author strong {
+    @apply font-semibold text-cafe-ink;
+  }
+
+  /* -------------------------------------------------------------------------
+     10. Visit & Reserve Section
+     ------------------------------------------------------------------------- */
+  .form-card h3 {
+    @apply mb-[6px] text-[1.55rem];
+  }
+  .form-card .form-sub {
+    @apply mb-[22px] text-[0.94rem] text-cafe-muted;
+  }
+
+  .field label {
+    @apply text-[0.82rem] font-semibold text-cafe-muted;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    @apply w-full rounded-[12px] bg-cafe-bg px-[14px] py-[11px] font-cafe text-[0.95rem] leading-[1.4] font-medium text-cafe-ink [border:1px_solid_var(--line-strong)] [transition:border-color_.2s_ease,box-shadow_.2s_ease];
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    @apply border-cafe-terracotta outline-none [box-shadow:0_0_0_3px_rgba(184,74,50,.16)];
+  }
+
+  .form-msg {
+    @apply mt-[14px] hidden rounded-[12px] bg-cafe-brass-soft px-[16px] py-[12px] text-[0.92rem] font-medium text-cafe-ink [border:1px_solid_var(--brass)];
+  }
+
+  .form-msg.show {
+    @apply block;
+  }
+
+  /* -------------------------------------------------------------------------
+     11. Footer
+     ------------------------------------------------------------------------- */
+  .footer-col h4 {
+    @apply mx-0 mt-0 mb-[12px] font-editorial text-[1.05rem] font-normal;
+  }
+
+  .footer-col p {
+    @apply max-w-[30ch] text-[0.92rem] text-cafe-muted;
+  }
+
+  .newsletter-form input {
+    @apply min-w-0 flex-1 rounded-[999px] bg-cafe-surface px-[14px] py-[9px] font-cafe text-[0.88rem] leading-[normal] font-medium text-cafe-ink [border:1px_solid_var(--line-strong)];
+  }
+
+  .newsletter-msg {
+    @apply mt-[8px] hidden text-[0.84rem] font-medium text-cafe-brass;
+  }
+
+  .newsletter-msg.show {
+    @apply block;
+  }
+
+  button:focus-visible, a:focus-visible {
+    outline: 3px solid var(--brass);
+    outline-offset: 2px;
+  }
+
+  /* -------------------------------------------------------------------------
+     11b. Scroll-Driven Fine Grounds Dust Curtain (Story -> Menu Transition)
+     ------------------------------------------------------------------------- */
+  .ground-crumb {
+    position: absolute;
+    border-radius: 38% 62% 54% 46% / 52% 38% 62% 48%;
+    will-change: transform, opacity;
+    transition: opacity 0.2s ease;
+    box-shadow: 0 1px 2px rgba(24, 12, 6, 0.22);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ground-crumb {
+      transform: none !important;
+      opacity: 0.45 !important;
+    }
+  }

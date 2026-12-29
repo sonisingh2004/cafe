@@ -1,0 +1,2900 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Monsoon Cup Café</title>
+<meta name="claude:search" content="An editorial specialty café website with a warm espresso-and-parchment palette, dark mode, sticky glass navbar, interactive 3D Three.js coffee cup with latte art and pour animation, pinned scroll-driven choreography, interactive vinyl record player with Web Audio rain ambiance, filterable brewing menu with espresso ring hover stamps, monsoon snacks, atmosphere cards, guest notes, map, and working table reservation form.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* -------------------------------------------------------------------------
+     1. Warm Espresso & Parchment Editorial Design Tokens
+     ------------------------------------------------------------------------- */
+  :root {
+    --bg: #F6F1EA;
+    --bg-alt: #EFE8DE;
+    --surface: #FCF9F4;
+    --surface-glass: rgba(246, 241, 234, 0.80);
+    --ink: #241914;
+    --ink-muted: #655248;
+    --terracotta: #B84A32;
+    --terracotta-hover: #9E3C26;
+    --brass: #9A6B2F;
+    --brass-soft: rgba(154, 107, 47, 0.12);
+    --ring-color: rgba(110, 62, 32, 0.20);
+    --ring-color-active: rgba(138, 62, 32, 0.28);
+    --line: rgba(36, 25, 20, 0.13);
+    --line-strong: rgba(36, 25, 20, 0.24);
+    --shadow: rgba(36, 25, 20, 0.08);
+    --shadow-lg: rgba(36, 25, 20, 0.13);
+    --rain-rgb: 92, 68, 52;
+    --map-bg: #EAE1D5;
+    --map-road: #F8F4EE;
+    --map-park: #D6DFCC;
+    --map-water: #C7D7DE;
+    color-scheme: light;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #18120F;
+      --bg-alt: #211915;
+      --surface: #231B16;
+      --surface-glass: rgba(24, 18, 15, 0.82);
+      --ink: #EFE6DC;
+      --ink-muted: #B6A496;
+      --terracotta: #D15C42;
+      --terracotta-hover: #E06B50;
+      --brass: #D9A75A;
+      --brass-soft: rgba(217, 167, 90, 0.15);
+      --ring-color: rgba(217, 167, 90, 0.18);
+      --ring-color-active: rgba(209, 92, 66, 0.30);
+      --line: rgba(239, 230, 220, 0.13);
+      --line-strong: rgba(239, 230, 220, 0.24);
+      --shadow: rgba(0, 0, 0, 0.32);
+      --shadow-lg: rgba(0, 0, 0, 0.48);
+      --rain-rgb: 217, 198, 178;
+      --map-bg: #2A211C;
+      --map-road: #3A2E27;
+      --map-park: #263126;
+      --map-water: #20313A;
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #18120F;
+    --bg-alt: #211915;
+    --surface: #231B16;
+    --surface-glass: rgba(24, 18, 15, 0.82);
+    --ink: #EFE6DC;
+    --ink-muted: #B6A496;
+    --terracotta: #D15C42;
+    --terracotta-hover: #E06B50;
+    --brass: #D9A75A;
+    --brass-soft: rgba(217, 167, 90, 0.15);
+    --ring-color: rgba(217, 167, 90, 0.18);
+    --ring-color-active: rgba(209, 92, 66, 0.30);
+    --line: rgba(239, 230, 220, 0.13);
+    --line-strong: rgba(239, 230, 220, 0.24);
+    --shadow: rgba(0, 0, 0, 0.32);
+    --shadow-lg: rgba(0, 0, 0, 0.48);
+    --rain-rgb: 217, 198, 178;
+    --map-bg: #2A211C;
+    --map-road: #3A2E27;
+    --map-park: #263126;
+    --map-water: #20313A;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16.5px/1.62 Figtree, system-ui, -apple-system, sans-serif;
+    transition: background-color 0.35s ease, color 0.35s ease;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Subtle monsoon rain overlay */
+  #rain-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.55;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  h1, h2, h3, .serif {
+    font-family: "Young Serif", Georgia, serif;
+    font-weight: 400;
+    line-height: 1.08;
+    margin: 0;
+    letter-spacing: -0.015em;
+  }
+
+  h1 { font-size: clamp(2.8rem, 6.2vw, 5.1rem); }
+  h2 { font-size: clamp(2rem, 3.8vw, 2.75rem); }
+  h3 { font-size: 1.32rem; }
+
+  p { margin: 0; }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 12px;
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 18px;
+    height: 1.5px;
+    background: var(--brass);
+    display: inline-block;
+  }
+
+  /* -------------------------------------------------------------------------
+     2. Sticky Glass Navbar
+     ------------------------------------------------------------------------- */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--surface-glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+    transition: background-color 0.35s ease, border-color 0.35s ease;
+  }
+
+  .scroll-progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 2.5px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--brass), var(--terracotta));
+    z-index: 60;
+    pointer-events: none;
+    transition: width 0.06s linear;
+  }
+
+  /* Pinned full-viewport 3D coffee cup canvas layer */
+  #scroll-stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  #scroll-stage canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 70px;
+    gap: 16px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: inherit;
+    font-family: "Young Serif", Georgia, serif;
+    font-size: 1.28rem;
+    white-space: nowrap;
+  }
+
+  .brand-mark {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    box-shadow: 0 0 0 4px var(--brass-soft);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .nav-links a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-size: 0.94rem;
+    font-weight: 500;
+    transition: color 0.2s ease;
+  }
+
+  .nav-links a:hover { color: var(--ink); }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: border-color 0.2s ease, transform 0.15s ease;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--brass);
+    transform: translateY(-1px);
+  }
+
+  .theme-toggle svg { width: 17px; height: 17px; display: block; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: 999px;
+    font: 600 0.92rem/1 Figtree, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover { transform: translateY(-1px); }
+
+  .btn-primary {
+    background: var(--terracotta);
+    color: #FCF9F4;
+    box-shadow: 0 6px 18px rgba(184, 74, 50, 0.24);
+  }
+
+  .btn-primary:hover { background: var(--terracotta-hover); }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+
+  .btn-secondary:hover { border-color: var(--brass); }
+
+  .btn-sm { padding: 9px 16px; font-size: 0.85rem; }
+
+  /* -------------------------------------------------------------------------
+     3. Hero Section
+     ------------------------------------------------------------------------- */
+  .hero-section {
+    padding: 36px 0 48px;
+    position: relative;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.08fr;
+    align-items: center;
+    gap: 32px;
+    min-height: min(76vh, 620px);
+  }
+
+  .hero-copy p.lead {
+    margin: 20px 0 28px;
+    font-size: 1.08rem;
+    color: var(--ink-muted);
+    max-width: 46ch;
+  }
+
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 34px;
+  }
+
+  .info-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 22px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+  }
+
+  .info-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 500;
+  }
+
+  .info-item svg { width: 15px; height: 15px; color: var(--brass); }
+
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    height: min(72vh, 560px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 28px;
+    background: radial-gradient(circle at 50% 42%, var(--brass-soft), transparent 68%);
+    pointer-events: auto;
+  }
+
+  #stage {
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
+    border-radius: 28px;
+  }
+
+  #stage:active { cursor: grabbing; }
+  #stage canvas { display: block; width: 100%; height: 100%; }
+
+  .drag-hint {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    background: var(--surface-glass);
+    border: 1px solid var(--line);
+    padding: 6px 14px;
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  /* -------------------------------------------------------------------------
+     4. Generic Section Layout
+     ------------------------------------------------------------------------- */
+  section.band {
+    padding: 76px 0;
+    border-top: 1px solid var(--line);
+    position: relative;
+    z-index: 2;
+  }
+
+  section.band-alt { background: rgba(239, 232, 222, 0.78); }
+  :root[data-theme="dark"] section.band-alt { background: rgba(33, 25, 21, 0.78); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) section.band-alt { background: rgba(33, 25, 21, 0.78); }
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 18px;
+    margin-bottom: 36px;
+  }
+
+  .section-head p.sub {
+    color: var(--ink-muted);
+    max-width: 52ch;
+    margin-top: 10px;
+  }
+
+  /* -------------------------------------------------------------------------
+     5. Our Story & Craft Section
+     ------------------------------------------------------------------------- */
+  .story-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 44px;
+    align-items: center;
+  }
+
+  .story-copy p {
+    color: var(--ink-muted);
+    margin-top: 16px;
+    max-width: 56ch;
+  }
+
+  .highlights-stack {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .highlight-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 22px 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    box-shadow: 0 4px 16px var(--shadow);
+  }
+
+  .metric-badge {
+    font-family: "Young Serif", Georgia, serif;
+    font-size: 1.65rem;
+    color: var(--terracotta);
+    line-height: 1;
+    min-width: 64px;
+    padding-top: 2px;
+  }
+
+  .highlight-card h3 { font-size: 1.15rem; margin-bottom: 4px; }
+  .highlight-card p { font-size: 0.92rem; color: var(--ink-muted); }
+
+  /* -------------------------------------------------------------------------
+     6. Interactive Brewing Menu Section + Espresso Ring Stamp
+     ------------------------------------------------------------------------- */
+  .menu-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .filter-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: var(--bg-alt);
+    padding: 5px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+  }
+
+  .tab-btn {
+    background: transparent;
+    border: 0;
+    color: var(--ink-muted);
+    font: 600 0.85rem/1 Figtree, sans-serif;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn[aria-selected="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+
+  #now {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--brass);
+    background: var(--brass-soft);
+    padding: 8px 15px;
+    border-radius: 999px;
+  }
+
+  .drinks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 16px;
+  }
+
+  .drink-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 22px;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    box-shadow: 0 3px 12px var(--shadow);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Organic hand-crafted Espresso Ring Stain SVG behind each drink card */
+  .espresso-ring {
+    position: absolute;
+    right: -28px;
+    bottom: -34px;
+    width: 170px;
+    height: 170px;
+    pointer-events: none;
+    color: var(--ring-color);
+    opacity: 0;
+    transform: scale(0.84) rotate(-14deg);
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                color 0.35s ease;
+    z-index: 0;
+  }
+
+  .drink-card:hover .espresso-ring {
+    opacity: 0.85;
+    transform: scale(1) rotate(-4deg);
+  }
+
+  .drink-card[aria-pressed="true"] .espresso-ring {
+    opacity: 1;
+    color: var(--ring-color-active);
+    transform: scale(1.06) rotate(8deg);
+  }
+
+  .drink-top,
+  .drink-footer {
+    position: relative;
+    z-index: 1;
+  }
+
+  .drink-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--brass);
+    box-shadow: 0 10px 26px var(--shadow-lg);
+  }
+
+  .drink-card[aria-pressed="true"] {
+    border-color: var(--terracotta);
+    box-shadow: 0 0 0 2px rgba(184, 74, 50, 0.22), 0 10px 26px var(--shadow-lg);
+  }
+
+  .drink-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .swatch {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25), 0 3px 10px var(--shadow);
+    flex-shrink: 0;
+  }
+
+  .drink-title {
+    font-family: "Young Serif", Georgia, serif;
+    font-size: 1.32rem;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  .drink-card[aria-pressed="true"] .drink-title { color: var(--terracotta); }
+
+  .drink-desc { font-size: 0.92rem; color: var(--ink-muted); }
+
+  .drink-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    font-size: 0.9rem;
+  }
+
+  .drink-notes {
+    font-size: 0.8rem;
+    color: var(--brass);
+    font-weight: 600;
+  }
+
+  .drink-price-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .drink-price { font-weight: 700; font-size: 1.05rem; }
+
+  .pour-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-alt);
+    color: var(--ink-muted);
+  }
+
+  .drink-card[aria-pressed="true"] .pour-pill {
+    background: var(--terracotta);
+    color: #FCF9F4;
+  }
+
+  /* -------------------------------------------------------------------------
+     7. Hot Snacks & Monsoon Bites Section
+     ------------------------------------------------------------------------- */
+  .snacks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 18px;
+  }
+
+  .snack-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 3px 12px var(--shadow);
+  }
+
+  .snack-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .snack-head h3 { font-size: 1.18rem; }
+  .snack-price { font-weight: 700; color: var(--terracotta); white-space: nowrap; }
+  .snack-card p { font-size: 0.92rem; color: var(--ink-muted); }
+
+  .snack-tag {
+    align-self: flex-start;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--brass);
+    background: var(--brass-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  /* -------------------------------------------------------------------------
+     8. Atmosphere & Experience + Interactive Vinyl Record Player
+     ------------------------------------------------------------------------- */
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .vibe-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 28px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 4px 18px var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .vibe-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--brass-soft);
+    color: var(--brass);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .vibe-icon svg { width: 22px; height: 22px; }
+  .vibe-card p { font-size: 0.94rem; color: var(--ink-muted); }
+
+  /* Interactive 33⅓ RPM Vinyl Turntable */
+  .vinyl-player {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .turntable-btn {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    border-radius: 50%;
+  }
+
+  .turntable-btn:hover .vinyl-disc {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34);
+  }
+
+  .vinyl-disc {
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    position: relative;
+    background:
+      radial-gradient(circle at 50% 50%, #1c1613 0 18%, transparent 18.5%),
+      repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.055) 0 1px, rgba(0, 0, 0, 0.25) 1px 3.5px),
+      conic-gradient(from 40deg, #1b1512, #2d231e, #18120f, #2f241f, #1b1512);
+    border: 2px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: box-shadow 0.25s ease;
+    animation: vinylSpin 3.2s linear infinite;
+    animation-play-state: paused;
+  }
+
+  .turntable-btn[aria-pressed="true"] .vinyl-disc {
+    animation-play-state: running;
+  }
+
+  @keyframes vinylSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .vinyl-label {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #e07b5a, var(--terracotta) 65%, #7a2b1c);
+    border: 1.5px solid #e6c687;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #fcf9f4;
+    font-size: 4.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.15;
+    position: relative;
+  }
+
+  .vinyl-spindle {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #f6f1ea;
+    margin: 2px auto;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Articulated Tonearm */
+  .tonearm {
+    position: absolute;
+    top: 4px;
+    right: -4px;
+    width: 36px;
+    height: 58px;
+    pointer-events: none;
+    transform-origin: 28px 10px;
+    transform: rotate(-18deg);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .turntable-btn[aria-pressed="true"] .tonearm {
+    transform: rotate(16deg);
+  }
+
+  .vinyl-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .vinyl-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .vinyl-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--line-strong);
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .vinyl-player.is-playing .vinyl-status {
+    color: var(--terracotta);
+  }
+
+  .vinyl-player.is-playing .vinyl-dot {
+    background: var(--terracotta);
+    box-shadow: 0 0 0 4px rgba(184, 74, 50, 0.22);
+    animation: pulseDot 1.6s ease-in-out infinite;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.25); opacity: 0.75; }
+  }
+
+  .vinyl-title {
+    font-family: "Young Serif", Georgia, serif;
+    font-size: 0.98rem;
+    color: var(--ink);
+  }
+
+  .vinyl-hint {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vinyl-disc,
+    .vinyl-player.is-playing .vinyl-dot {
+      animation: none !important;
+    }
+    .tonearm,
+    .espresso-ring {
+      transition: none !important;
+    }
+  }
+
+  /* -------------------------------------------------------------------------
+     9. Customer Notes / Testimonials
+     ------------------------------------------------------------------------- */
+  .quotes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .quote-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    box-shadow: 0 3px 14px var(--shadow);
+  }
+
+  .quote-card blockquote {
+    margin: 0;
+    font-family: "Young Serif", Georgia, serif;
+    font-size: 1.12rem;
+    line-height: 1.48;
+  }
+
+  .quote-author {
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .quote-author strong { color: var(--ink); font-weight: 600; }
+
+  /* -------------------------------------------------------------------------
+     10. Visit & Reserve Section
+     ------------------------------------------------------------------------- */
+  .visit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .visit-details {
+    display: grid;
+    gap: 18px;
+  }
+
+  .detail-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 3px 14px var(--shadow);
+  }
+
+  .detail-rows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 14px;
+  }
+
+  .detail-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 4px;
+  }
+
+  .detail-value { font-size: 0.95rem; color: var(--ink); }
+
+  /* Minimal stylized SVG Map Card */
+  .map-card {
+    background: var(--map-bg);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    height: 220px;
+    box-shadow: 0 3px 14px var(--shadow);
+  }
+
+  .map-card svg { width: 100%; height: 100%; display: block; }
+
+  .map-badge {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: var(--surface-glass);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  /* Reservation Form */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: 0 6px 24px var(--shadow);
+  }
+
+  .form-card h3 { font-size: 1.55rem; margin-bottom: 6px; }
+  .form-card .form-sub { color: var(--ink-muted); font-size: 0.94rem; margin-bottom: 22px; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+
+  .field label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font: 500 0.95rem/1.4 Figtree, sans-serif;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--terracotta);
+    box-shadow: 0 0 0 3px rgba(184, 74, 50, 0.16);
+  }
+
+  .form-msg {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    background: var(--brass-soft);
+    color: var(--ink);
+    border: 1px solid var(--brass);
+    display: none;
+  }
+
+  .form-msg.show { display: block; }
+
+  /* -------------------------------------------------------------------------
+     11. Footer
+     ------------------------------------------------------------------------- */
+  footer {
+    border-top: 1px solid var(--line);
+    background: var(--bg-alt);
+    padding: 56px 0 32px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 0.8fr 0.8fr 1.2fr;
+    gap: 32px;
+    margin-bottom: 36px;
+  }
+
+  .footer-col h4 {
+    font-family: "Young Serif", Georgia, serif;
+    font-weight: 400;
+    font-size: 1.05rem;
+    margin: 0 0 12px;
+  }
+
+  .footer-col p { font-size: 0.92rem; color: var(--ink-muted); max-width: 30ch; }
+
+  .footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .footer-links a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-size: 0.92rem;
+    transition: color 0.2s ease;
+  }
+
+  .footer-links a:hover { color: var(--terracotta); }
+
+  .newsletter-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .newsletter-form input {
+    flex: 1;
+    min-width: 0;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 9px 14px;
+    font: 500 0.88rem Figtree, sans-serif;
+  }
+
+  .newsletter-msg {
+    margin-top: 8px;
+    font-size: 0.84rem;
+    color: var(--brass);
+    font-weight: 500;
+    display: none;
+  }
+
+  .newsletter-msg.show { display: block; }
+
+  .footer-bottom {
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  button:focus-visible, a:focus-visible {
+    outline: 3px solid var(--brass);
+    outline-offset: 2px;
+  }
+
+  /* -------------------------------------------------------------------------
+     12. Responsive Breakpoints
+     ------------------------------------------------------------------------- */
+  /* -------------------------------------------------------------------------
+     11b. Scroll-Driven Fine Grounds Dust Curtain (Story -> Menu Transition)
+     ------------------------------------------------------------------------- */
+  .grounds-curtain {
+    position: relative;
+    height: 76px;
+    margin: -38px 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ground-crumb {
+    position: absolute;
+    border-radius: 38% 62% 54% 46% / 52% 38% 62% 48%;
+    will-change: transform, opacity;
+    transition: opacity 0.2s ease;
+    box-shadow: 0 1px 2px rgba(24, 12, 6, 0.22);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ground-crumb {
+      transform: none !important;
+      opacity: 0.45 !important;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .hero-grid,
+    .story-grid,
+    .visit-grid { grid-template-columns: 1fr; }
+    .bento-grid,
+    .quotes-grid { grid-template-columns: 1fr 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .stage-wrap { height: 420px; }
+  }
+
+  @media (max-width: 720px) {
+    .nav-links { display: none; }
+    .bento-grid,
+    .quotes-grid,
+    .footer-grid,
+    .form-grid,
+    .detail-rows { grid-template-columns: 1fr; }
+    .stage-wrap { height: 370px; }
+    section.band { padding: 56px 0; }
+    .form-card { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="rain-canvas" aria-hidden="true"></canvas>
+<div id="scroll-stage" aria-hidden="true"></div>
+
+<!-- Sticky Glass Navbar -->
+<header class="navbar">
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  <div class="container nav-inner">
+    <a href="#top" class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Monsoon Cup</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#story">Story</a>
+      <a href="#menu">Menu</a>
+      <a href="#snacks">Snacks</a>
+      <a href="#atmosphere">Atmosphere</a>
+      <a href="#visit">Visit</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button type="button" class="theme-toggle" id="theme-btn" aria-label="Toggle light or dark theme" title="Toggle theme">
+        <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+      <a href="#reserve" class="btn btn-primary btn-sm">Reserve a Table</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Specialty Coffee &amp; Rainy-Day Bakehouse</span>
+        <h1>Stay till the rain stops.</h1>
+        <p class="lead">Slow-brewed South Indian filter coffee, toasted cardamom bakes, and a quiet window seat by Lake Road. Drag our glazed stoneware cup to inspect it, or pick a drink from the menu to pour a fresh cup.</p>
+        <div class="hero-ctas">
+          <a href="#menu" class="btn btn-primary">Explore Menu &darr;</a>
+          <a href="#visit" class="btn btn-secondary">Visit Us</a>
+        </div>
+        <div class="info-strip">
+          <span class="info-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Open 8am–10pm
+          </span>
+          <span class="info-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C7 7 4 11 4 15a8 8 0 0 0 16 0c0-4-3-8-8-13z"/></svg>
+            Single-Origin Beans
+          </span>
+          <span class="info-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+            Free Wi-Fi
+          </span>
+        </div>
+      </div>
+
+      <div class="stage-wrap">
+        <div id="stage" role="img" aria-label="Interactive 3D terracotta coffee cup on a cream saucer with wooden coaster, latte art, rising steam, and floating roasted coffee beans"></div>
+        <div class="drag-hint">Drag to spin &amp; tilt</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Our Story & Craft Section -->
+  <section id="story" class="band band-alt">
+    <div class="container story-grid">
+      <div class="story-copy">
+        <span class="eyebrow">Our Story &amp; Craft</span>
+        <h2>Roasting slowly for the unhurried hour.</h2>
+        <p>Monsoon Cup began as a small counter for people who liked hearing the rain hit glass while waiting for a fresh brass-filter decoction. We source shaded Arabica and Peaberry lots directly from family estates in Chikmagalur and Coorg, roasting in small weekly batches to preserve cocoa, jaggery, and toasted-nut sweetness.</p>
+        <p>Every cup is poured into hand-thrown terracotta stoneware that holds warmth longer—meant to be cradled slowly over a book, a sketchpad, or a long conversation with an old friend.</p>
+      </div>
+
+      <div class="highlights-stack">
+        <div class="highlight-card">
+          <div class="metric-badge">14h</div>
+          <div>
+            <h3>Slow Cold Steep</h3>
+            <p>Coarse-ground estate beans steeped overnight in chilled filtered water for low-acid sweetness.</p>
+          </div>
+        </div>
+        <div class="highlight-card">
+          <div class="metric-badge">100%</div>
+          <div>
+            <h3>Single-Origin Estate Beans</h3>
+            <p>Shade-grown South Indian lots roasted every Tuesday for peak aroma and velvety crema.</p>
+          </div>
+        </div>
+        <div class="highlight-card">
+          <div class="metric-badge">6am</div>
+          <div>
+            <h3>Fresh Baked Daily</h3>
+            <p>Cardamom croissants, bun maska, and banana walnut loaves come straight out of our oven every morning.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scroll-Driven Fine Grounds Dust Curtain -->
+  <div class="grounds-curtain" id="grounds-curtain" aria-hidden="true"></div>
+
+  <!-- Interactive Brewing Menu Section -->
+  <section id="menu" class="band">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Interactive Pour Bar</span>
+          <h2>What’s brewing</h2>
+          <p class="sub">Click any drink below to change what is poured into the 3D cup above—complete with crema texture, latte art, and steam.</p>
+        </div>
+      </div>
+
+      <div class="menu-controls">
+        <div class="filter-tabs" role="tablist" aria-label="Filter drinks by category">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-filter="all">All Drinks</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="coffee">Espresso &amp; Filter</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="tea">Tea &amp; Botanicals</button>
+        </div>
+        <p id="now" aria-live="polite">In the cup now: filter coffee.</p>
+      </div>
+
+      <div class="drinks-grid" id="list"></div>
+    </div>
+  </section>
+
+  <!-- Hot Snacks & Monsoon Bites Section -->
+  <section id="snacks" class="band band-alt">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">From the Kitchen</span>
+          <h2>Hot snacks &amp; monsoon bites</h2>
+          <p class="sub">Crisp, buttery, and spiced pairings crafted to sit beside a hot cup when the sky opens up.</p>
+        </div>
+      </div>
+
+      <div class="snacks-grid">
+        <article class="snack-card">
+          <div>
+            <div class="snack-head">
+              <h3>Bun Maska &amp; Jam</h3>
+              <span class="snack-price">₹110</span>
+            </div>
+            <p>Warm toasted sweet-milk bun generously layered with whipped cultured butter and house berry preserve.</p>
+          </div>
+          <span class="snack-tag">House Classic</span>
+        </article>
+
+        <article class="snack-card">
+          <div>
+            <div class="snack-head">
+              <h3>Masala Cheese Toast</h3>
+              <span class="snack-price">₹150</span>
+            </div>
+            <p>Sourdough pressed with spiced potato, finely chopped green chilli, red onion, and aged cheddar.</p>
+          </div>
+          <span class="snack-tag">Best Seller</span>
+        </article>
+
+        <article class="snack-card">
+          <div>
+            <div class="snack-head">
+              <h3>Cardamom Croissant</h3>
+              <span class="snack-price">₹165</span>
+            </div>
+            <p>Flaky laminated pastry dusted with freshly cracked green cardamom sugar and toasted almond slivers.</p>
+          </div>
+          <span class="snack-tag">Fresh Morning Bake</span>
+        </article>
+
+        <article class="snack-card">
+          <div>
+            <div class="snack-head">
+              <h3>Onion Pakoda Platter</h3>
+              <span class="snack-price">₹135</span>
+            </div>
+            <p>Crisp chickpea-flour onion fritters seasoned with ajwain and curry leaves, served with mint chutney.</p>
+          </div>
+          <span class="snack-tag">Rainy Day Favorite</span>
+        </article>
+
+        <article class="snack-card">
+          <div>
+            <div class="snack-head">
+              <h3>Banana Walnut Loaf</h3>
+              <span class="snack-price">₹145</span>
+            </div>
+            <p>Dense, caramelized banana slice studded with roasted walnuts and a hint of nutmeg, served warm.</p>
+          </div>
+          <span class="snack-tag">Pairs with Espresso</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Atmosphere & Experience Section -->
+  <section id="atmosphere" class="band">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">The Space</span>
+          <h2>Atmosphere &amp; experience</h2>
+          <p class="sub">Designed like a warm living room where time slows down to the pace of a pour-over.</p>
+        </div>
+      </div>
+
+      <div class="bento-grid">
+        <div class="vibe-card">
+          <div class="vibe-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+          </div>
+          <h3>The Window Seats</h3>
+          <p>Deep teak ledges facing Lake Road with soft linen cushions, natural overcast daylight, and power outlets tucked neatly beneath every table.</p>
+        </div>
+
+        <div class="vibe-card">
+          <div class="vibe-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+          </div>
+          <h3>Slow Pour Bar</h3>
+          <p>Pull up a stool to watch brass filter drips, hand-whisked Uji matcha, and simmering pots of crushed ginger and cardamom masala chai.</p>
+        </div>
+
+        <div class="vibe-card">
+          <div class="vibe-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <h3>Rainy Day Reads &amp; Vinyl</h3>
+          <p>Borrow from our shelf of indie magazines and short fiction while warm jazz, acoustic folk, and monsoon rain softly fill the room.</p>
+
+          <!-- Interactive 33⅓ RPM Vinyl Record Player -->
+          <div class="vinyl-player" id="vinyl-player">
+            <button
+              type="button"
+              class="turntable-btn"
+              id="vinyl-btn"
+              aria-pressed="false"
+              aria-label="Play or pause ambient rain and vinyl crackle"
+              title="Click to spin the record & toggle rain audio"
+            >
+              <div class="vinyl-disc" aria-hidden="true">
+                <div class="vinyl-label">
+                  <span>MONSOON</span>
+                  <div class="vinyl-spindle"></div>
+                  <span>VOL. 04</span>
+                </div>
+              </div>
+              <svg class="tonearm" viewBox="0 0 40 64" aria-hidden="true">
+                <circle cx="28" cy="10" r="6" fill="#9A6B2F" stroke="#F6F1EA" stroke-width="1.2"/>
+                <circle cx="28" cy="10" r="2.2" fill="#241914"/>
+                <path d="M28 10 L18 46 L12 52" fill="none" stroke="#D9A75A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="7" y="49" width="8" height="10" rx="1.5" transform="rotate(38 11 54)" fill="#241914" stroke="#D9A75A" stroke-width="1"/>
+              </svg>
+            </button>
+
+            <div class="vinyl-meta">
+              <div class="vinyl-status" id="vinyl-status" aria-live="polite">
+                <span class="vinyl-dot" aria-hidden="true"></span>
+                <span id="vinyl-status-text">Paused · Click disc</span>
+              </div>
+              <div class="vinyl-title">33⅓ RPM Side A</div>
+              <div class="vinyl-hint" id="vinyl-hint">Tap to play rain &amp; vinyl</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials / Guest Notes -->
+  <section id="notes" class="band band-alt">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Guest Notes</span>
+          <h2>Words from our regulars</h2>
+        </div>
+      </div>
+
+      <div class="quotes-grid">
+        <div class="quote-card">
+          <blockquote>“The filter coffee arrives piping hot in stoneware with real frothy crema. Sitting by the rain-streaked glass with a plate of pakodas is my favorite Friday ritual.”</blockquote>
+          <div class="quote-author">
+            <strong>Ananya R.</strong>
+            <span>Architect &amp; Lake Road regular</span>
+          </div>
+        </div>
+
+        <div class="quote-card">
+          <blockquote>“Quiet enough to read a chapter, warm enough to feel like home. Their cardamom croissant and double espresso never miss.”</blockquote>
+          <div class="quote-author">
+            <strong>Rohan M.</strong>
+            <span>Product designer</span>
+          </div>
+        </div>
+
+        <div class="quote-card">
+          <blockquote>“I came in to wait out a twenty-minute downpour and stayed three hours. Hands down the best masala chai and vinyl playlist in the neighborhood.”</blockquote>
+          <div class="quote-author">
+            <strong>Meera S.</strong>
+            <span>Book illustrator</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visit & Reserve Section -->
+  <section id="visit" class="band">
+    <div class="container visit-grid">
+      <div class="visit-details">
+        <div>
+          <span class="eyebrow">Visit Us</span>
+          <h2>Come by for a slow cup</h2>
+          <p style="color:var(--ink-muted);margin-top:10px;">Walk-ins are always welcome. Reserve a cozy window seat ahead of time during weekend evenings.</p>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-rows">
+            <div>
+              <div class="detail-label">Opening Hours</div>
+              <div class="detail-value">Every day, 8 am – 10 pm<br><span style="color:var(--ink-muted);font-size:0.86rem;">Kitchen closes at 9:30 pm</span></div>
+            </div>
+            <div>
+              <div class="detail-label">Address</div>
+              <div class="detail-value">12 Lake Road<br><span style="color:var(--ink-muted);font-size:0.86rem;">(sample address)</span></div>
+            </div>
+            <div>
+              <div class="detail-label">Phone</div>
+              <div class="detail-value">+91 98765 43210</div>
+            </div>
+            <div>
+              <div class="detail-label">Email</div>
+              <div class="detail-value">hello@monsooncup.cafe</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stylized Minimal SVG Café Map -->
+        <div class="map-card" aria-label="Stylized map showing Monsoon Cup Café at 12 Lake Road">
+          <svg viewBox="0 0 560 240" preserveAspectRatio="xMidYMid slice">
+            <rect width="560" height="240" fill="var(--map-bg)"/>
+            <path d="M0 150 Q120 130 220 180 T420 240 L0 240 Z" fill="var(--map-water)"/>
+            <rect x="360" y="18" width="160" height="72" rx="18" fill="var(--map-park)"/>
+            <path d="M-20 82 L580 120" stroke="var(--map-road)" stroke-width="18" fill="none"/>
+            <path d="M240 -20 L290 260" stroke="var(--map-road)" stroke-width="14" fill="none"/>
+            <path d="M110 -10 L145 190" stroke="var(--map-road)" stroke-width="8" fill="none"/>
+            <text x="58" y="75" fill="var(--ink-muted)" font-family="Figtree, sans-serif" font-size="11" font-weight="600" letter-spacing="1.2">LAKE ROAD</text>
+            <text x="40" y="206" fill="var(--ink-muted)" font-family="Figtree, sans-serif" font-size="11" font-weight="600" letter-spacing="1">TOWN LAKE</text>
+            <g transform="translate(268, 98)">
+              <circle r="18" fill="var(--terracotta)" opacity="0.22"/>
+              <circle r="8" fill="var(--terracotta)" stroke="var(--surface)" stroke-width="2.5"/>
+            </g>
+          </svg>
+          <div class="map-badge">Monsoon Cup Café · 12 Lake Road</div>
+        </div>
+      </div>
+
+      <!-- Interactive Table Reservation Form -->
+      <div class="form-card" id="reserve">
+        <h3>Reserve a Table</h3>
+        <p class="form-sub">Save your favorite corner seat for coffee, work, or a rainy-day catch-up.</p>
+
+        <form id="reserve-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="res-name">Full Name</label>
+              <input id="res-name" type="text" placeholder="e.g., Priya Nair" required>
+            </div>
+            <div class="field">
+              <label for="res-email">Email Address</label>
+              <input id="res-email" type="email" placeholder="you@example.com" required>
+            </div>
+            <div class="field">
+              <label for="res-date">Date</label>
+              <input id="res-date" type="date" required>
+            </div>
+            <div class="field">
+              <label for="res-time">Time Slot</label>
+              <select id="res-time" required>
+                <option value="09:00 AM">09:00 AM (Morning Brew)</option>
+                <option value="11:30 AM">11:30 AM (Midday)</option>
+                <option value="04:30 PM" selected>04:30 PM (Evening Chai)</option>
+                <option value="06:30 PM">06:30 PM (Rainy Dusk)</option>
+                <option value="08:00 PM">08:00 PM (Night Cap)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="res-guests">Guests</label>
+              <select id="res-guests">
+                <option value="1">1 Guest (Window Stool)</option>
+                <option value="2" selected>2 Guests</option>
+                <option value="3">3 Guests</option>
+                <option value="4">4 Guests</option>
+                <option value="5+">5+ Guests (Large Table)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="res-seat">Seating Preference</label>
+              <select id="res-seat">
+                <option value="Window Seat">Window Seat</option>
+                <option value="Slow Pour Bar">Slow Pour Bar</option>
+                <option value="Quiet Corner">Quiet Corner</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="res-notes">Note (optional)</label>
+              <textarea id="res-notes" rows="2" placeholder="Celebrating something or need a plug point?"></textarea>
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn btn-primary" style="width:100%;padding:13px;">Confirm Reservation</button>
+            </div>
+          </div>
+          <div id="reserve-msg" class="form-msg" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <a href="#top" class="brand" style="margin-bottom:12px;">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>Monsoon Cup</span>
+        </a>
+        <p>Slow-brewed South Indian coffee, warm stoneware, and unhurried rainy afternoons on Lake Road.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul class="footer-links">
+          <li><a href="#story">Our Story</a></li>
+          <li><a href="#menu">Brewing Menu</a></li>
+          <li><a href="#snacks">Monsoon Bites</a></li>
+          <li><a href="#atmosphere">Atmosphere</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Connect</h4>
+        <ul class="footer-links">
+          <li><a href="#visit">Visit &amp; Map</a></li>
+          <li><a href="#reserve">Reserve a Table</a></li>
+          <li><a href="#top" aria-label="Instagram">Instagram</a></li>
+          <li><a href="#top" aria-label="Spotify Playlist">Rainy Vinyl Playlist</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Roast Dispatch</h4>
+        <p>Monthly notes on seasonal estate harvests and evening vinyl sessions.</p>
+        <form class="newsletter-form" id="newsletter-form">
+          <input type="email" id="nl-email" placeholder="Email address" aria-label="Email address" required>
+          <button type="submit" class="btn btn-secondary btn-sm">Join</button>
+        </form>
+        <div id="nl-msg" class="newsletter-msg" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 Monsoon Cup Café. Sample demonstration site.</span>
+      <span>12 Lake Road · Open daily 8 am – 10 pm</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ---------------------------------------------------------------------------
+// 1. Theme Toggle (Light / Dark)
+// ---------------------------------------------------------------------------
+const rootEl = document.documentElement;
+const themeBtn = document.getElementById("theme-btn");
+const themeIcon = document.getElementById("theme-icon");
+
+function getCurrentTheme() {
+  const attr = rootEl.getAttribute("data-theme");
+  if (attr) return attr;
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function applyThemeUI(theme) {
+  themeIcon.innerHTML = theme === "dark"
+    ? '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+}
+
+themeBtn.addEventListener("click", () => {
+  const next = getCurrentTheme() === "dark" ? "light" : "dark";
+  rootEl.setAttribute("data-theme", next);
+  applyThemeUI(next);
+});
+applyThemeUI(getCurrentTheme());
+
+// ---------------------------------------------------------------------------
+// 2. Reservation & Newsletter Form Feedback
+// ---------------------------------------------------------------------------
+const dateInput = document.getElementById("res-date");
+if (dateInput) dateInput.valueAsDate = new Date();
+
+document.getElementById("reserve-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = document.getElementById("res-name").value.trim() || "Guest";
+  const time = document.getElementById("res-time").value;
+  const guests = document.getElementById("res-guests").value;
+  const seat = document.getElementById("res-seat").value;
+  const msg = document.getElementById("reserve-msg");
+  msg.textContent = `Table reserved for ${name} (${guests} ${guests === "1" ? "guest" : "guests"}) at ${time} — ${seat}. We’ll keep the kettle warm!`;
+  msg.classList.add("show");
+  e.target.reset();
+  if (dateInput) dateInput.valueAsDate = new Date();
+});
+
+document.getElementById("newsletter-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const msg = document.getElementById("nl-msg");
+  msg.textContent = "Subscribed! See you in the next Roast Dispatch.";
+  msg.classList.add("show");
+  e.target.reset();
+});
+
+// ---------------------------------------------------------------------------
+// 3. Interactive Vinyl Record Player (Web Audio Rain + Crackle + Warm Pad)
+// ---------------------------------------------------------------------------
+(function initVinylPlayer() {
+  const vinylBtn = document.getElementById("vinyl-btn");
+  const vinylPlayer = document.getElementById("vinyl-player");
+  const statusText = document.getElementById("vinyl-status-text");
+  const hintText = document.getElementById("vinyl-hint");
+
+  let audioCtx = null;
+  let masterGain = null;
+  let isPlaying = false;
+
+  function buildAmbientAudio() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+
+    const ctx = new AudioCtx();
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, ctx.currentTime);
+    master.connect(ctx.destination);
+
+    // 1) Cozy Monsoon Rain (filtered pink-ish noise buffer)
+    const bufferSize = ctx.sampleRate * 3;
+    const rainBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const rainData = rainBuffer.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + white * 0.029;
+      b1 = 0.985 * b1 + white * 0.032;
+      b2 = 0.950 * b2 + white * 0.048;
+      rainData[i] = (b0 + b1 + b2 + white * 0.08) * 0.55;
+    }
+
+    const rainSrc = ctx.createBufferSource();
+    rainSrc.buffer = rainBuffer;
+    rainSrc.loop = true;
+
+    const rainFilter = ctx.createBiquadFilter();
+    rainFilter.type = "bandpass";
+    rainFilter.frequency.value = 920;
+    rainFilter.Q.value = 0.55;
+
+    const rainGain = ctx.createGain();
+    rainGain.gain.value = 0.34;
+
+    rainSrc.connect(rainFilter);
+    rainFilter.connect(rainGain);
+    rainGain.connect(master);
+    rainSrc.start();
+
+    // 2) Soft Vinyl Crackle (sparse gentle dust pops)
+    const crackleBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const crackleData = crackleBuffer.getChannelData(0);
+    for (let i = 0; i < crackleData.length; i++) {
+      crackleData[i] = Math.random() > 0.9986 ? (Math.random() * 2 - 1) * 0.45 : 0;
+    }
+
+    const crackleSrc = ctx.createBufferSource();
+    crackleSrc.buffer = crackleBuffer;
+    crackleSrc.loop = true;
+
+    const crackleFilter = ctx.createBiquadFilter();
+    crackleFilter.type = "highpass";
+    crackleFilter.frequency.value = 2100;
+
+    const crackleGain = ctx.createGain();
+    crackleGain.gain.value = 0.28;
+
+    crackleSrc.connect(crackleFilter);
+    crackleFilter.connect(crackleGain);
+    crackleGain.connect(master);
+    crackleSrc.start();
+
+    // 3) Subtle Warm Ambient Pad (soft low-passed Fmaj7 drone)
+    const padFilter = ctx.createBiquadFilter();
+    padFilter.type = "lowpass";
+    padFilter.frequency.value = 380;
+
+    const padGain = ctx.createGain();
+    padGain.gain.value = 0.09;
+
+    padFilter.connect(padGain);
+    padGain.connect(master);
+
+    [174.61, 220.00, 261.63, 329.63].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      osc.type = i % 2 === 0 ? "sine" : "triangle";
+      osc.frequency.value = freq;
+      osc.detune.value = (i - 1.5) * 3.5;
+      osc.connect(padFilter);
+      osc.start();
+    });
+
+    return { ctx, master };
+  }
+
+  vinylBtn.addEventListener("click", async () => {
+    try {
+      if (!audioCtx) {
+        const built = buildAmbientAudio();
+        if (built) {
+          audioCtx = built.ctx;
+          masterGain = built.master;
+        }
+      }
+
+      isPlaying = !isPlaying;
+      vinylBtn.setAttribute("aria-pressed", isPlaying ? "true" : "false");
+      vinylPlayer.classList.toggle("is-playing", isPlaying);
+
+      if (isPlaying) {
+        if (audioCtx && audioCtx.state === "suspended") await audioCtx.resume();
+        if (masterGain && audioCtx) {
+          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          masterGain.gain.setTargetAtTime(0.42, audioCtx.currentTime, 0.35);
+        }
+        statusText.textContent = "Playing · Rain & Vinyl";
+        hintText.textContent = "Tap disc to pause";
+      } else {
+        if (masterGain && audioCtx) {
+          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.25);
+        }
+        statusText.textContent = "Paused · Click disc";
+        hintText.textContent = "Tap to play rain & vinyl";
+      }
+    } catch (err) {
+      statusText.textContent = "Audio unavailable";
+    }
+  });
+})();
+
+// ---------------------------------------------------------------------------
+// 4. Subtle Monsoon Rain Canvas
+// ---------------------------------------------------------------------------
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+(function initRain() {
+  const canvas = document.getElementById("rain-canvas");
+  if (!canvas || calm) return;
+  const ctx = canvas.getContext("2d");
+  let w = 0, h = 0;
+  const drops = [];
+  const COUNT = 52;
+
+  function resizeRain() {
+    w = canvas.width = window.innerWidth * Math.min(devicePixelRatio, 1.5);
+    h = canvas.height = window.innerHeight * Math.min(devicePixelRatio, 1.5);
+  }
+  resizeRain();
+  window.addEventListener("resize", resizeRain);
+
+  for (let i = 0; i < COUNT; i++) {
+    drops.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      len: 26 + Math.random() * 44,
+      speed: 3.4 + Math.random() * 4.2,
+      width: 0.7 + Math.random() * 0.85,
+      alpha: 0.16 + Math.random() * 0.28
+    });
+  }
+
+  function drawRain() {
+    ctx.clearRect(0, 0, w, h);
+    const isDark = getCurrentTheme() === "dark";
+    ctx.strokeStyle = isDark ? "rgba(217, 198, 178, 0.22)" : "rgba(92, 68, 52, 0.16)";
+    ctx.lineCap = "round";
+
+    for (const d of drops) {
+      ctx.globalAlpha = d.alpha;
+      ctx.lineWidth = d.width;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - d.len * 0.14, d.y + d.len);
+      ctx.stroke();
+
+      d.y += d.speed;
+      d.x -= d.speed * 0.14;
+      if (d.y > h + d.len) {
+        d.y = -d.len;
+        d.x = Math.random() * (w + 160);
+      }
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(drawRain);
+  }
+  requestAnimationFrame(drawRain);
+})();
+
+// ---------------------------------------------------------------------------
+// 5. Interactive Brewing Menu with Category Tabs & Espresso Ring Stamp
+// ---------------------------------------------------------------------------
+const drinks = [
+  {
+    id: "filter",
+    category: "coffee",
+    name: "Filter coffee",
+    desc: "South Indian brass-filter decoction with frothed milk",
+    notes: "Jaggery · Roasted Nut",
+    price: 90,
+    colorHex: 0x8a4f24,
+    swatch: "radial-gradient(circle at 35% 30%, #f2d4b1, #8a4f24 62%, #592e12)",
+    roughness: 0.24,
+    clearcoat: 0.55
+  },
+  {
+    id: "espresso",
+    category: "coffee",
+    name: "Espresso",
+    desc: "A short, dark double shot pulled under thick crema",
+    notes: "Dark Cocoa · Molasses",
+    price: 110,
+    colorHex: 0x2a1208,
+    swatch: "radial-gradient(circle at 38% 32%, #8b4a1e, #361708 58%, #180802)",
+    roughness: 0.14,
+    clearcoat: 0.85
+  },
+  {
+    id: "cappuccino",
+    category: "coffee",
+    name: "Cappuccino",
+    desc: "Rich espresso folded beneath velvety microfoam art",
+    notes: "Toasted Cream · Caramel",
+    price: 160,
+    colorHex: 0xd9b183,
+    swatch: "radial-gradient(circle at 40% 35%, #fff6e8, #d9b183 65%, #9c6a3e)",
+    roughness: 0.42,
+    clearcoat: 0.18
+  },
+  {
+    id: "chai",
+    category: "tea",
+    name: "Masala chai",
+    desc: "Crushed ginger and green cardamom boiled with milk",
+    notes: "Warm Spice · Honey",
+    price: 60,
+    colorHex: 0xb8763e,
+    swatch: "radial-gradient(circle at 35% 32%, #e6b888, #b8763e 65%, #7c4921)",
+    roughness: 0.22,
+    clearcoat: 0.6
+  },
+  {
+    id: "matcha",
+    category: "tea",
+    name: "Matcha latte",
+    desc: "Ceremonial green tea whisked into silky warm milk",
+    notes: "Sweet Grass · Umami",
+    price: 190,
+    colorHex: 0x7a9e3e,
+    swatch: "radial-gradient(circle at 38% 32%, #eef4d6, #7a9e3e 64%, #4f6b24)",
+    roughness: 0.36,
+    clearcoat: 0.28
+  }
+];
+
+const espressoRingSVG = `
+  <svg class="espresso-ring" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+    <circle cx="90" cy="90" r="64" stroke="currentColor" stroke-width="5" stroke-opacity="0.55" stroke-dasharray="140 6 95 4 160 8"/>
+    <circle cx="92" cy="88" r="60" stroke="currentColor" stroke-width="2.5" stroke-opacity="0.72" stroke-dasharray="80 5 110 12 90 6"/>
+    <circle cx="88" cy="91" r="66.5" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.4" stroke-dasharray="45 14 72 8 60 10"/>
+    <circle cx="38" cy="48" r="2.2" fill="currentColor" fill-opacity="0.55"/>
+    <circle cx="142" cy="38" r="1.6" fill="currentColor" fill-opacity="0.45"/>
+    <circle cx="154" cy="128" r="2.6" fill="currentColor" fill-opacity="0.5"/>
+    <circle cx="44" cy="136" r="1.8" fill="currentColor" fill-opacity="0.42"/>
+  </svg>
+`;
+
+let currentDrinkId = drinks[0].id;
+let selectDrink3D = () => {};
+const listEl = document.getElementById("list");
+
+function renderMenu(filter = "all") {
+  listEl.innerHTML = "";
+  const visible = filter === "all" ? drinks : drinks.filter(d => d.category === filter);
+  visible.forEach(drink => {
+    const isActive = drink.id === currentDrinkId;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "drink-card";
+    btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+    btn.innerHTML = `
+      ${espressoRingSVG}
+      <div class="drink-top">
+        <span class="swatch" style="background:${drink.swatch}" aria-hidden="true"></span>
+        <div>
+          <div class="drink-title">${drink.name}</div>
+          <div class="drink-desc">${drink.desc}</div>
+        </div>
+      </div>
+      <div class="drink-footer">
+        <span class="drink-notes">${drink.notes}</span>
+        <span class="drink-price-wrap">
+          <span class="pour-pill">${isActive ? "In cup" : "Pour"}</span>
+          <span class="drink-price">₹${drink.price}</span>
+        </span>
+      </div>
+    `;
+    btn.onclick = () => {
+      currentDrinkId = drink.id;
+      document.getElementById("now").textContent = "In the cup now: " + drink.name.toLowerCase() + ".";
+      selectDrink3D(drink);
+      renderMenu(filter);
+      document.getElementById("stage").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    listEl.appendChild(btn);
+  });
+}
+
+document.querySelectorAll(".tab-btn").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(t => t.setAttribute("aria-selected", "false"));
+    tab.setAttribute("aria-selected", "true");
+    renderMenu(tab.dataset.filter);
+  });
+});
+
+renderMenu("all");
+
+// ---------------------------------------------------------------------------
+// 6. Procedural Textures for Realistic 3D Three.js Cup
+// ---------------------------------------------------------------------------
+function makeCeramicTextures() {
+  const size = 512;
+  const bumpCanvas = document.createElement("canvas");
+  bumpCanvas.width = bumpCanvas.height = size;
+  const bctx = bumpCanvas.getContext("2d");
+
+  bctx.fillStyle = "#808080";
+  bctx.fillRect(0, 0, size, size);
+
+  for (let y = 0; y < size; y++) {
+    const wave = Math.sin(y * 0.22) * 8 + Math.sin(y * 0.71) * 4 + (Math.random() - 0.5) * 4;
+    const v = Math.max(0, Math.min(255, Math.round(128 + wave)));
+    bctx.fillStyle = `rgb(${v},${v},${v})`;
+    bctx.fillRect(0, y, size, 1);
+  }
+
+  for (let i = 0; i < 3200; i++) {
+    const x = Math.random() * size;
+    const y = Math.random() * size;
+    const v = Math.random() > 0.5 ? 162 : 96;
+    bctx.fillStyle = `rgba(${v},${v},${v},0.35)`;
+    bctx.beginPath();
+    bctx.arc(x, y, Math.random() * 1.4, 0, Math.PI * 2);
+    bctx.fill();
+  }
+
+  const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+  bumpTex.wrapS = bumpTex.wrapT = THREE.RepeatWrapping;
+  bumpTex.repeat.set(2, 1.5);
+  return { bumpTex };
+}
+
+function makeWoodCoasterTexture() {
+  const size = 512;
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const ctx = c.getContext("2d");
+
+  ctx.fillStyle = "#6e472c";
+  ctx.fillRect(0, 0, size, size);
+
+  for (let y = 0; y < size; y++) {
+    const grain = Math.sin(y * 0.09) * 14 + Math.sin(y * 0.31) * 6 + Math.sin(y * 0.025) * 18;
+    const r = Math.min(255, Math.max(0, 108 + grain));
+    const g = Math.min(255, Math.max(0, 70 + grain * 0.72));
+    const b = Math.min(255, Math.max(0, 44 + grain * 0.5));
+    ctx.fillStyle = `rgb(${r|0},${g|0},${b|0})`;
+    ctx.fillRect(0, y, size, 1);
+  }
+
+  const grad = ctx.createRadialGradient(size / 2, size / 2, 40, size / 2, size / 2, size / 2);
+  grad.addColorStop(0, "rgba(0,0,0,0.08)");
+  grad.addColorStop(1, "rgba(0,0,0,0.34)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  return new THREE.CanvasTexture(c);
+}
+
+function makeDrinkTexture(id) {
+  const size = 512;
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const ctx = c.getContext("2d");
+  const cx = size / 2, cy = size / 2, R = size / 2;
+
+  if (id === "filter") {
+    const g = ctx.createRadialGradient(cx - 20, cy - 20, 20, cx, cy, R);
+    g.addColorStop(0, "#b8743d");
+    g.addColorStop(0.55, "#8b4f24");
+    g.addColorStop(0.88, "#6a3714");
+    g.addColorStop(1, "#4a230b");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    for (let i = 0; i < 65; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const dist = Math.random() * R * 0.78;
+      ctx.fillStyle = `rgba(246, 224, 195, ${0.06 + Math.random() * 0.14})`;
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * dist, cy + Math.sin(a) * dist, 6 + Math.random() * 24, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let i = 0; i < 280; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const dist = R * (0.72 + Math.random() * 0.25);
+      ctx.fillStyle = `rgba(255, 240, 218, ${0.25 + Math.random() * 0.45})`;
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * dist, cy + Math.sin(a) * dist, 1.2 + Math.random() * 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (id === "espresso") {
+    const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, R);
+    g.addColorStop(0, "#6e3817");
+    g.addColorStop(0.45, "#3d1c0a");
+    g.addColorStop(0.85, "#230f04");
+    g.addColorStop(1, "#140802");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    for (let i = 0; i < 420; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const dist = Math.random() * R * 0.9;
+      ctx.fillStyle = Math.random() > 0.45 ? "rgba(186, 114, 52, 0.22)" : "rgba(22, 8, 2, 0.35)";
+      ctx.beginPath();
+      ctx.ellipse(cx + Math.cos(a) * dist, cy + Math.sin(a) * dist, 2 + Math.random() * 11, 1 + Math.random() * 3.5, a + Math.PI / 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = "rgba(218, 152, 82, 0.38)";
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.9, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (id === "cappuccino") {
+    const g = ctx.createRadialGradient(cx, cy, 20, cx, cy, R);
+    g.addColorStop(0, "#c88d55");
+    g.addColorStop(0.7, "#a66c3a");
+    g.addColorStop(1, "#7a4722");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    ctx.save();
+    ctx.translate(cx, cy);
+    for (let i = 0; i < 7; i++) {
+      const y = 105 - i * 30;
+      const w = 135 - i * 14;
+      const h = 24 - i * 1.6;
+      ctx.fillStyle = "rgba(252, 245, 232, 0.92)";
+      ctx.beginPath();
+      ctx.ellipse(-w * 0.42, y, w * 0.56, h, 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(w * 0.42, y, w * 0.56, h, -0.28, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.moveTo(0, -108);
+    ctx.bezierCurveTo(-52, -162, -102, -98, 0, -34);
+    ctx.bezierCurveTo(102, -98, 52, -162, 0, -108);
+    ctx.fillStyle = "rgba(253, 248, 238, 0.96)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(154, 96, 48, 0.72)";
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(0, -120);
+    ctx.lineTo(0, 125);
+    ctx.stroke();
+    ctx.restore();
+  } else if (id === "chai") {
+    const g = ctx.createRadialGradient(cx, cy, 18, cx, cy, R);
+    g.addColorStop(0, "#d49a62");
+    g.addColorStop(0.55, "#b8763e");
+    g.addColorStop(0.9, "#8c5124");
+    g.addColorStop(1, "#6b3915");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    for (let i = 0; i < 40; i++) {
+      const r = 40 + i * 4.5;
+      ctx.strokeStyle = `rgba(252, 235, 210, ${0.06 + (i % 5) * 0.025})`;
+      ctx.lineWidth = 3 + (i % 4) * 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, i * 0.6, i * 0.6 + 1.8);
+      ctx.stroke();
+    }
+    for (let i = 0; i < 120; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const dist = Math.random() * R * 0.85;
+      ctx.fillStyle = Math.random() > 0.35 ? "rgba(72, 34, 12, 0.5)" : "rgba(122, 134, 62, 0.55)";
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * dist, cy + Math.sin(a) * dist, 0.9 + Math.random() * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    const g = ctx.createRadialGradient(cx, cy, 20, cx, cy, R);
+    g.addColorStop(0, "#8eb24a");
+    g.addColorStop(0.65, "#6f8f34");
+    g.addColorStop(1, "#4e6720");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    for (let i = 0; i < 80; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const dist = Math.random() * R * 0.82;
+      ctx.fillStyle = "rgba(235, 245, 210, 0.12)";
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * dist, cy + Math.sin(a) * dist, 8 + Math.random() * 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.save();
+    ctx.translate(cx, cy + 12);
+    ctx.fillStyle = "rgba(248, 250, 238, 0.94)";
+    ctx.beginPath();
+    ctx.moveTo(0, 108);
+    ctx.bezierCurveTo(-150, 12, -135, -130, 0, -52);
+    ctx.bezierCurveTo(135, -130, 150, 12, 0, 108);
+    ctx.fill();
+    ctx.fillStyle = "rgba(116, 150, 56, 0.8)";
+    ctx.beginPath();
+    ctx.moveTo(0, 18);
+    ctx.bezierCurveTo(-48, -18, -42, -72, 0, -34);
+    ctx.bezierCurveTo(42, -72, 48, -18, 0, 18);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  return new THREE.CanvasTexture(c);
+}
+
+function makeSteamTexture() {
+  const size = 128;
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const ctx = c.getContext("2d");
+
+  const grad = ctx.createRadialGradient(size / 2, size / 2, 4, size / 2, size / 2, size / 2);
+  grad.addColorStop(0, "rgba(255, 248, 238, 0.52)");
+  grad.addColorStop(0.4, "rgba(245, 238, 228, 0.24)");
+  grad.addColorStop(0.75, "rgba(240, 234, 226, 0.06)");
+  grad.addColorStop(1, "rgba(240, 234, 226, 0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  return new THREE.CanvasTexture(c);
+}
+
+function makeProceduralEnvMap(renderer) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x3a2c24);
+
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), new THREE.MeshBasicMaterial({ color: 0xfff0d4 }));
+  win.position.set(10, 8, 8);
+  win.lookAt(0, 0, 0);
+  envScene.add(win);
+
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshBasicMaterial({ color: 0xc2b6a8 }));
+  sky.position.set(-10, 7, -6);
+  sky.lookAt(0, 0, 0);
+  envScene.add(sky);
+
+  const top = new THREE.Mesh(new THREE.CircleGeometry(6, 32), new THREE.MeshBasicMaterial({ color: 0xffe4b8 }));
+  top.position.set(0, 12, 0);
+  top.rotation.x = Math.PI / 2;
+  envScene.add(top);
+
+  const rt = pmrem.fromScene(envScene, 0.04);
+  pmrem.dispose();
+  return rt.texture;
+}
+
+// ---------------------------------------------------------------------------
+// 7. Three.js Realistic 3D Scene (Pinned Scroll-Driven Traveling Cup + Top-Down Tilt)
+// ---------------------------------------------------------------------------
+const stage = document.getElementById("stage");
+const scrollStage = document.getElementById("scroll-stage");
+const progressBar = document.getElementById("scroll-progress");
+
+try {
+  const T = THREE;
+  const scene = new T.Scene();
+  const cam = new T.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 100);
+  cam.position.set(0, 4.1, 8.8);
+  cam.lookAt(0, 0.25, 0);
+
+  const ren = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  ren.setPixelRatio(Math.min(devicePixelRatio, 2));
+  ren.shadowMap.enabled = true;
+  ren.shadowMap.type = T.PCFSoftShadowMap;
+  ren.toneMapping = T.ACESFilmicToneMapping;
+  ren.toneMappingExposure = 1.08;
+  scrollStage.appendChild(ren.domElement);
+
+  scene.environment = makeProceduralEnvMap(ren);
+  scene.add(new T.HemisphereLight(0xfff8ee, 0x4d3a2f, 0.58));
+
+  const keyLight = new T.DirectionalLight(0xfff0d8, 1.35);
+  keyLight.position.set(5, 8.5, 4.5);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.camera.near = 2;
+  keyLight.shadow.camera.far = 22;
+  const d = 4.2;
+  keyLight.shadow.camera.left = -d;
+  keyLight.shadow.camera.right = d;
+  keyLight.shadow.camera.top = d;
+  keyLight.shadow.camera.bottom = -d;
+  keyLight.shadow.bias = -0.0005;
+  scene.add(keyLight);
+
+  const rimLight = new T.DirectionalLight(0xd9b894, 0.65);
+  rimLight.position.set(-6, 4.5, -5);
+  scene.add(rimLight);
+
+  const { bumpTex } = makeCeramicTextures();
+  const woodTex = makeWoodCoasterTexture();
+
+  const g = new T.Group();
+  scene.add(g);
+
+  const addMesh = (geo, m, y = 0, parent = g) => {
+    const o = new T.Mesh(geo, m);
+    o.position.y = y;
+    o.castShadow = o.receiveShadow = true;
+    parent.add(o);
+    return o;
+  };
+  const lathe = pts => new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), 72);
+
+  const cupMat = new T.MeshPhysicalMaterial({
+    color: 0xa94430,
+    roughness: 0.34,
+    clearcoat: 0.48,
+    clearcoatRoughness: 0.23,
+    bumpMap: bumpTex,
+    bumpScale: 0.004,
+    side: T.DoubleSide
+  });
+  const interiorMat = new T.MeshPhysicalMaterial({
+    color: 0xf2dfc3,
+    roughness: 0.28,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.19,
+    side: T.DoubleSide
+  });
+  const footMat = new T.MeshStandardMaterial({
+    color: 0xb88969,
+    roughness: 0.82,
+    bumpMap: bumpTex,
+    bumpScale: 0.006,
+    side: T.DoubleSide
+  });
+  const saucerMat = new T.MeshPhysicalMaterial({
+    color: 0xf4ede0,
+    roughness: 0.30,
+    clearcoat: 0.52,
+    clearcoatRoughness: 0.22,
+    bumpMap: bumpTex,
+    bumpScale: 0.005,
+    side: T.DoubleSide
+  });
+
+  const cupProfile = [
+    [0, -0.88], [0.65, -0.88], [0.72, -0.89], [0.76, -0.94],
+    [0.79, -0.96], [0.87, -0.96], [0.90, -0.94], [0.92, -0.88],
+    [1.02, -0.80], [1.14, -0.65], [1.24, -0.47], [1.32, -0.25],
+    [1.38, 0], [1.43, 0.28], [1.46, 0.57], [1.48, 0.83],
+    [1.49, 0.96], [1.48, 1.005], [1.45, 1.03], [1.41, 1.03],
+    [1.38, 1.005], [1.37, 0.96], [1.36, 0.84], [1.34, 0.57],
+    [1.31, 0.28], [1.26, 0], [1.20, -0.25], [1.12, -0.45],
+    [1.02, -0.60], [0.88, -0.69], [0.72, -0.73], [0, -0.74]
+  ];
+  const cupGeometry = lathe(cupProfile);
+  // LatheGeometry emits one strip per angular segment, with six indices per profile edge.
+  const stripSize = (cupProfile.length - 1) * 6;
+  const originalIndices = cupGeometry.index.array;
+  const materialIndices = [];
+  const materialSections = [
+    { from: 7, to: 18, material: 0 },
+    { from: 18, to: cupProfile.length - 1, material: 1 },
+    { from: 0, to: 7, material: 2 }
+  ];
+  for (const { from, to, material } of materialSections) {
+    const start = materialIndices.length;
+    for (let strip = 0; strip < originalIndices.length; strip += stripSize) {
+      materialIndices.push(...originalIndices.subarray(strip + from * 6, strip + to * 6));
+    }
+    cupGeometry.addGroup(start, materialIndices.length - start, material);
+  }
+  cupGeometry.setIndex(materialIndices);
+  addMesh(cupGeometry, [cupMat, interiorMat, footMat]);
+
+  const handleCurve = new T.CatmullRomCurve3([
+    new T.Vector3(1.38, 0.65, 0),
+    new T.Vector3(1.73, 0.73, 0),
+    new T.Vector3(2.00, 0.61, 0),
+    new T.Vector3(2.10, 0.33, 0),
+    new T.Vector3(2.02, 0.02, 0),
+    new T.Vector3(1.78, -0.25, 0),
+    new T.Vector3(1.27, -0.38, 0)
+  ]);
+  const handleSegments = 48;
+  const handleSides = 16;
+  const handleGeometry = new T.TubeGeometry(handleCurve, handleSegments, 0.14, handleSides, false);
+  const handlePositions = handleGeometry.attributes.position;
+  for (let ring = 0; ring <= handleSegments; ring++) {
+    const progress = ring / handleSegments;
+    const center = handleCurve.getPointAt(progress);
+    const taper = 1.18 - 0.33 * Math.sin(Math.PI * progress);
+    for (let side = 0; side <= handleSides; side++) {
+      const vertex = ring * (handleSides + 1) + side;
+      handlePositions.setXYZ(vertex,
+        center.x + (handlePositions.getX(vertex) - center.x) * taper,
+        center.y + (handlePositions.getY(vertex) - center.y) * taper,
+        handlePositions.getZ(vertex) * taper * 1.15
+      );
+    }
+  }
+  handleGeometry.computeVertexNormals();
+  addMesh(handleGeometry, cupMat);
+
+  const saucerProfile = [
+    [0, -1.17], [1.04, -1.17], [1.12, -1.21], [1.22, -1.24],
+    [1.31, -1.24], [1.38, -1.19], [1.48, -1.13], [1.83, -1.04],
+    [2.15, -0.92], [2.26, -0.86], [2.29, -0.82], [2.27, -0.78],
+    [2.21, -0.77], [2.06, -0.82], [1.81, -0.89], [1.49, -0.96],
+    [1.12, -1.00], [1.00, -0.99], [0.94, -0.96], [0, -0.96]
+  ];
+  addMesh(lathe(saucerProfile), saucerMat, 0);
+
+  const coaster = addMesh(
+    new T.CylinderGeometry(2.55, 2.62, 0.12, 64),
+    new T.MeshStandardMaterial({ map: woodTex, roughness: 0.72, metalness: 0.04 }),
+    -1.30
+  );
+  coaster.castShadow = coaster.receiveShadow = true;
+
+  const drinkTextures = {};
+  drinks.forEach(d => { drinkTextures[d.id] = makeDrinkTexture(d.id); });
+
+  let activeDrink = drinks[0];
+  let pour = 1;
+  const liquidMat = new T.MeshPhysicalMaterial({
+    map: drinkTextures[activeDrink.id],
+    roughness: activeDrink.roughness,
+    clearcoat: activeDrink.clearcoat,
+    clearcoatRoughness: 0.14,
+    bumpMap: bumpTex,
+    bumpScale: 0.004
+  });
+  const liquid = addMesh(new T.CircleGeometry(1, 96), liquidMat, 0.84);
+  liquid.rotation.x = -Math.PI / 2;
+  liquid.castShadow = false;
+  liquid.receiveShadow = true;
+
+  const streamMat = new T.MeshPhysicalMaterial({
+    color: activeDrink.colorHex,
+    roughness: 0.12,
+    clearcoat: 0.9,
+    transparent: true,
+    opacity: 0
+  });
+  const stream = new T.Mesh(new T.CylinderGeometry(0.065, 0.11, 3.2, 20), streamMat);
+  stream.position.set(0.08, 2.4, 0);
+  g.add(stream);
+
+  selectDrink3D = (drink) => {
+    activeDrink = drink;
+    liquidMat.map = drinkTextures[drink.id];
+    liquidMat.roughness = drink.roughness;
+    liquidMat.clearcoat = drink.clearcoat;
+    liquidMat.needsUpdate = true;
+    streamMat.color.setHex(drink.colorHex);
+    pour = 0;
+  };
+
+  const beanMat = new T.MeshPhysicalMaterial({
+    color: 0x3b1d0f,
+    roughness: 0.36,
+    metalness: 0.05,
+    clearcoat: 0.25,
+    clearcoatRoughness: 0.4,
+    bumpMap: bumpTex,
+    bumpScale: 0.018
+  });
+  const beanInnerMat = new T.MeshStandardMaterial({
+    color: 0x241007,
+    roughness: 0.85,
+    metalness: 0.02
+  });
+  const creaseMat = new T.MeshStandardMaterial({ color: 0x160903, roughness: 0.8 });
+
+  // Build two-half split-able roasted coffee beans
+  const halfGeoL = new T.SphereGeometry(0.16, 20, 14, Math.PI / 2, Math.PI);
+  const halfGeoR = new T.SphereGeometry(0.16, 20, 14, -Math.PI / 2, Math.PI);
+  const innerCapGeo = new T.CircleGeometry(0.155, 16);
+
+  const beans = [];
+  for (let i = 0; i < 16; i++) {
+    const b = new T.Group();
+
+    const leftHalf = new T.Group();
+    const sL = new T.Mesh(halfGeoL, beanMat);
+    sL.scale.set(0.95, 0.62, 1.38);
+    sL.castShadow = true;
+    leftHalf.add(sL);
+    const capL = new T.Mesh(innerCapGeo, beanInnerMat);
+    capL.scale.set(1.38, 0.62, 1);
+    capL.rotation.y = Math.PI / 2;
+    leftHalf.add(capL);
+
+    const rightHalf = new T.Group();
+    const sR = new T.Mesh(halfGeoR, beanMat);
+    sR.scale.set(0.95, 0.62, 1.38);
+    sR.castShadow = true;
+    rightHalf.add(sR);
+    const capR = new T.Mesh(innerCapGeo, beanInnerMat);
+    capR.scale.set(1.38, 0.62, 1);
+    capR.rotation.y = -Math.PI / 2;
+    rightHalf.add(capR);
+
+    const crease = new T.Mesh(new T.BoxGeometry(0.026, 0.022, 0.34), creaseMat);
+    crease.position.y = 0.092;
+    crease.rotation.y = 0.14;
+    b.add(leftHalf, rightHalf, crease);
+
+    const side = i % 2 === 0 ? -1 : 1;
+    b.userData = {
+      a: (i / 16) * Math.PI * 2,
+      r: 2.65 + (i % 3) * 0.32,
+      h: -0.65 + ((i * 7) % 16) / 6.8,
+      leftHalf,
+      rightHalf,
+      crease,
+      side,
+      jitter: (i * 1.73) % 6.28
+    };
+    scene.add(b);
+    beans.push(b);
+  }
+
+  // Pool of angular roasted coffee shards & fine ground crumbs
+  const shardColors = [0x3a1e12, 0x5c3320, 0x8a5a3a];
+  const shardMats = shardColors.map(col => new T.MeshStandardMaterial({
+    color: col,
+    roughness: 0.78,
+    metalness: 0.03,
+    transparent: true,
+    opacity: 0
+  }));
+  const shardGeo = new T.DodecahedronGeometry(0.065, 0);
+  const shards = [];
+  for (let i = 0; i < 42; i++) {
+    const m = shardMats[i % shardMats.length].clone();
+    const mesh = new T.Mesh(shardGeo, m);
+    const s = 0.38 + (i % 5) * 0.24;
+    mesh.scale.set(s * (0.8 + (i % 3) * 0.3), s * 0.65, s * (0.9 + (i % 2) * 0.35));
+    const angle = (i / 42) * Math.PI * 2 + (i % 3) * 0.18;
+    const baseR = 0.45 + (i % 7) * 0.18;
+    const burstDir = new T.Vector3(
+      Math.cos(angle) * (1.8 + (i % 4) * 0.65),
+      ((i % 9) - 4) * 0.36,
+      Math.sin(angle) * (1.4 + (i % 3) * 0.5)
+    );
+    mesh.userData = {
+      angle,
+      baseR,
+      burstDir,
+      spinX: 1.5 + (i % 4) * 0.7,
+      spinY: 1.2 + (i % 5) * 0.5,
+      baseScale: s
+    };
+    mesh.visible = false;
+    scene.add(mesh);
+    shards.push(mesh);
+  }
+
+  const steamTex = makeSteamTexture();
+  const steam = [];
+  for (let i = 0; i < 28; i++) {
+    const sp = new T.Sprite(new T.SpriteMaterial({
+      map: steamTex,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0
+    }));
+    sp.userData = i / 28;
+    scene.add(sp);
+    steam.push(sp);
+  }
+
+  let spinOffset = -0.45, tiltOffset = 0.06, velX = 0, velY = 0;
+  let lastX = null, lastY = null;
+
+  stage.onpointerdown = e => {
+    lastX = e.clientX;
+    lastY = e.clientY;
+    stage.setPointerCapture(e.pointerId);
+  };
+  stage.onpointermove = e => {
+    if (lastX !== null) {
+      velX = (e.clientX - lastX) * 0.009;
+      velY = (e.clientY - lastY) * 0.004;
+      spinOffset += velX;
+      tiltOffset = Math.max(-0.22, Math.min(0.32, tiltOffset + velY));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    }
+  };
+  stage.onpointerup = stage.onpointercancel = () => {
+    lastX = lastY = null;
+  };
+
+  function resize() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (!w || !h) return;
+    ren.setSize(w, h);
+    cam.aspect = w / h;
+    cam.updateProjectionMatrix();
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  const keyframes = [
+    { p: 0.00, x:  2.35, y:  0.10, scale: 0.96, camY: 4.0, camZ: 9.2, lookY: 0.20, rotY: 0.0,  beanSpread: 1.00, steamOp: 0.34 },
+    { p: 0.22, x: -2.45, y:  0.00, scale: 0.86, camY: 5.2, camZ: 8.6, lookY: 0.15, rotY: 1.4,  beanSpread: 1.08, steamOp: 0.30 },
+    { p: 0.44, x:  2.60, y: -0.05, scale: 0.90, camY: 8.4, camZ: 4.6, lookY: 0.05, rotY: 2.6,  beanSpread: 1.12, steamOp: 0.22 },
+    { p: 0.66, x: -3.10, y: -0.20, scale: 0.68, camY: 5.6, camZ: 9.6, lookY: 0.00, rotY: 3.9,  beanSpread: 1.38, steamOp: 0.18 },
+    { p: 0.82, x:  3.15, y: -0.20, scale: 0.66, camY: 5.0, camZ: 9.8, lookY: 0.05, rotY: 5.0,  beanSpread: 1.40, steamOp: 0.16 },
+    { p: 1.00, x: -2.20, y: -0.25, scale: 0.80, camY: 3.4, camZ: 9.2, lookY: 0.10, rotY: 6.28, beanSpread: 1.10, steamOp: 0.28 }
+  ];
+
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = t => t * t * (3 - 2 * t);
+
+  function sampleKeyframes(p) {
+    const clamped = Math.max(0, Math.min(1, p));
+    let a = keyframes[0], b = keyframes[keyframes.length - 1];
+    for (let i = 0; i < keyframes.length - 1; i++) {
+      if (clamped >= keyframes[i].p && clamped <= keyframes[i + 1].p) {
+        a = keyframes[i];
+        b = keyframes[i + 1];
+        break;
+      }
+    }
+    const span = b.p - a.p || 1;
+    const t = smoothstep((clamped - a.p) / span);
+    return {
+      x: lerp(a.x, b.x, t),
+      y: lerp(a.y, b.y, t),
+      scale: lerp(a.scale, b.scale, t),
+      camY: lerp(a.camY, b.camY, t),
+      camZ: lerp(a.camZ, b.camZ, t),
+      lookY: lerp(a.lookY, b.lookY, t),
+      rotY: lerp(a.rotY, b.rotY, t),
+      beanSpread: lerp(a.beanSpread, b.beanSpread, t),
+      steamOp: lerp(a.steamOp, b.steamOp, t)
+    };
+  }
+
+  let targetScroll = 0;
+  let currentScroll = 0;
+
+  function updateScrollTarget() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    targetScroll = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    if (progressBar) progressBar.style.width = `${(targetScroll * 100).toFixed(2)}%`;
+  }
+  window.addEventListener("scroll", updateScrollTarget, { passive: true });
+  updateScrollTarget();
+
+  ren.setAnimationLoop(ms => {
+    const t = calm ? 0 : ms / 1000;
+
+    currentScroll = calm ? targetScroll : lerp(currentScroll, targetScroll, 0.08);
+    const kf = sampleKeyframes(currentScroll);
+
+    const isMobile = window.innerWidth < 860;
+    const offsetX = isMobile ? kf.x * 0.28 : kf.x;
+    const scaleFactor = isMobile ? kf.scale * 0.68 : kf.scale;
+
+    if (lastX === null) {
+      spinOffset += velX + (calm ? 0 : 0.0022);
+      velX *= 0.93;
+      tiltOffset += (0.04 - tiltOffset) * 0.03;
+    }
+
+    g.position.set(offsetX, kf.y + Math.sin(t * 1.25) * 0.05, 0);
+    g.scale.setScalar(scaleFactor);
+    g.rotation.y = spinOffset + kf.rotY;
+    g.rotation.x = tiltOffset;
+
+    cam.position.set(offsetX * 0.15, kf.camY, isMobile ? kf.camZ * 1.12 : kf.camZ);
+    cam.lookAt(offsetX * 0.08, kf.lookY, 0);
+
+    pour = Math.min(1, pour + 0.016);
+    const eased = 1 - Math.pow(1 - pour, 3);
+    liquid.position.y = -0.1 + 0.94 * eased;
+    // Follow the inner wall as the pour rises so the surface meets the ceramic.
+    const liquidHeight = liquid.position.y;
+    const wallIndex = cupProfile.findIndex(([radius, height], index) =>
+      index > 22 && height <= liquidHeight
+    );
+    const [upperRadius, upperHeight] = cupProfile[wallIndex - 1];
+    const [lowerRadius, lowerHeight] = cupProfile[wallIndex];
+    const wallProgress = (liquidHeight - lowerHeight) / (upperHeight - lowerHeight);
+    const liquidRadius = lowerRadius + (upperRadius - lowerRadius) * wallProgress;
+    liquid.scale.set(liquidRadius + 0.004, liquidRadius + 0.004, 1);
+    liquid.rotation.z = t * 0.06 + (1 - eased) * 1.8;
+
+    if (pour < 0.72) {
+      const sp = Math.sin((pour / 0.72) * Math.PI);
+      streamMat.opacity = sp * 0.88;
+      stream.scale.set(0.6 + sp * 0.4, 1, 0.6 + sp * 0.4);
+      stream.visible = true;
+    } else {
+      stream.visible = false;
+    }
+
+    beans.forEach((b, i) => {
+      const u = b.userData;
+      const a = u.a + t * 0.16 + currentScroll * 2.2;
+
+      // Scroll-driven crushing phases:
+      // 0.00-0.14: whole & tight | 0.14-0.36: tighten, tremble & crack open | 0.36-0.58: drift to outer margins
+      const preCrack = Math.max(0, Math.min(1, (currentScroll - 0.10) / 0.08));
+      const crackProg = Math.max(0, Math.min(1, (currentScroll - 0.15) / 0.20));
+      const marginProg = Math.max(0, Math.min(1, (currentScroll - 0.36) / 0.22));
+      const easedCrack = smoothstep(crackProg);
+      const easedMargin = smoothstep(marginProg);
+
+      // Subtle vibration right before & during cracking
+      const tremble = calm ? 0 : Math.sin(t * 38 + u.jitter) * 0.035 * Math.sin(preCrack * Math.PI) * (1 - easedCrack * 0.7);
+      const tighten = 1 - 0.14 * preCrack * (1 - easedCrack);
+      const r = u.r * kf.beanSpread * tighten * scaleFactor;
+
+      const marginDriftX = u.side * easedMargin * (isMobile ? 2.4 : 4.2);
+      b.position.set(
+        g.position.x + Math.cos(a) * r + marginDriftX + tremble,
+        g.position.y + (u.h + Math.sin(t * 0.95 + i) * 0.18 + easedCrack * (i % 2 === 0 ? 0.35 : -0.3)) * scaleFactor,
+        Math.sin(a) * r
+      );
+      b.scale.setScalar(scaleFactor * (1 - easedMargin * 0.22));
+      b.rotation.set(t * 0.45 + i + easedCrack * 1.4, i * 0.8 + easedCrack * 1.1, t * 0.28 + easedCrack * 0.9);
+
+      // Split left & right halves cleanly along the center crease
+      const splitDist = easedCrack * (0.34 + (i % 3) * 0.14) + easedMargin * 0.22;
+      u.leftHalf.position.set(-splitDist, easedCrack * 0.06, 0);
+      u.leftHalf.rotation.set(easedCrack * 0.28, -easedCrack * 0.35, easedCrack * 0.55);
+      u.rightHalf.position.set(splitDist, -easedCrack * 0.06, 0);
+      u.rightHalf.rotation.set(-easedCrack * 0.25, easedCrack * 0.35, -easedCrack * 0.55);
+      u.crease.visible = easedCrack < 0.18;
+    });
+
+    // Animate crushed angular shards & fine grounds
+    const shardBurst = smoothstep(Math.max(0, Math.min(1, (currentScroll - 0.14) / 0.22)));
+    const shardFadeOut = smoothstep(Math.max(0, Math.min(1, (currentScroll - 0.38) / 0.22)));
+    const shardOpacity = shardBurst * (1 - shardFadeOut * 0.88);
+    shards.forEach((mesh, i) => {
+      if (shardOpacity <= 0.01) {
+        mesh.visible = false;
+        return;
+      }
+      const u = mesh.userData;
+      mesh.visible = true;
+      mesh.material.opacity = shardOpacity * 0.92;
+      const spread = (u.baseR + shardBurst * 1.35 + shardFadeOut * 1.8) * scaleFactor;
+      mesh.position.set(
+        g.position.x + Math.cos(u.angle + t * 0.12) * spread + u.burstDir.x * shardBurst * 0.65 * scaleFactor,
+        g.position.y + u.burstDir.y * shardBurst * 1.4 * scaleFactor + Math.sin(t * 1.3 + i) * 0.08,
+        Math.sin(u.angle + t * 0.12) * spread * 0.72 + u.burstDir.z * shardBurst * 0.45 * scaleFactor
+      );
+      mesh.rotation.set(t * u.spinX + shardBurst * 3.2, t * u.spinY + shardBurst * 2.6, i);
+    });
+
+    steam.forEach((s, i) => {
+      const p = (s.userData + t * 0.11) % 1;
+      const driftX = (Math.sin(p * 6.5 + (i % 3) * 2.1) * (0.28 + p * 0.25) + ((i % 3) - 1) * 0.22) * scaleFactor;
+      const driftZ = Math.cos(p * 4.8 + i) * 0.22 * scaleFactor;
+      s.position.set(g.position.x + driftX, g.position.y + (1.05 + p * 2.35) * scaleFactor, driftZ);
+      s.scale.setScalar((0.45 + p * 1.15) * scaleFactor);
+      s.material.opacity = Math.sin(p * Math.PI) * kf.steamOp;
+    });
+
+    ren.render(scene, cam);
+  });
+} catch (e) {
+  stage.innerHTML = '<p style="padding:24px;text-align:center;opacity:.8">The 3D cup couldn’t load on this device. The menu below still works.</p>';
+}
+
+// ---------------------------------------------------------------------------
+// 8. Scroll-Driven Fine Grounds Dust Curtain (Story -> Menu Transition)
+// ---------------------------------------------------------------------------
+(function initGroundsCurtain() {
+  const curtain = document.getElementById("grounds-curtain");
+  if (!curtain) return;
+
+  const palette = ["#3a1e12", "#4d2817", "#5c3320", "#73462c", "#8a5a3a"];
+  const crumbs = [];
+  const TOTAL = 48;
+
+  for (let i = 0; i < TOTAL; i++) {
+    const el = document.createElement("span");
+    el.className = "ground-crumb";
+    const size = 2.5 + Math.random() * 6.5;
+    const baseOffset = (Math.random() - 0.5) * 44; // Clustered near center initially (% of width)
+    const side = baseOffset < 0 ? -1 : 1;
+    const topPct = 20 + Math.random() * 60;
+    const rotStart = Math.random() * 360;
+    const driftX = side * (90 + Math.random() * 240);
+    const driftY = (Math.random() - 0.5) * 42;
+    const rotDelta = side * (60 + Math.random() * 140);
+
+    el.style.width = `${size}px`;
+    el.style.height = `${size * (0.65 + Math.random() * 0.55)}px`;
+    el.style.background = palette[i % palette.length];
+    el.style.left = `calc(50% + ${baseOffset}%)`;
+    el.style.top = `${topPct}%`;
+    el.style.opacity = "0.55";
+    curtain.appendChild(el);
+    crumbs.push({ el, driftX, driftY, rotStart, rotDelta });
+  }
+
+  if (calm) return;
+
+  let rafPending = false;
+  function updateCurtain() {
+    rafPending = false;
+    const rect = curtain.getBoundingClientRect();
+    const vh = window.innerHeight || 800;
+    // 0 when entering bottom of viewport, 1 when scrolled past upper quarter
+    const progress = Math.max(0, Math.min(1, (vh * 0.9 - rect.top) / (vh * 0.85)));
+    const eased = progress * progress * (3 - 2 * progress);
+
+    for (const c of crumbs) {
+      const tx = c.driftX * eased;
+      const ty = c.driftY * eased;
+      const rot = c.rotStart + c.rotDelta * eased;
+      const op = Math.max(0.08, 0.72 * (1 - eased * 0.78));
+      c.el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rot.toFixed(0)}deg)`;
+      c.el.style.opacity = op.toFixed(2);
+    }
+  }
+
+  function onScroll() {
+    if (!rafPending) {
+      rafPending = true;
+      requestAnimationFrame(updateCurtain);
+    }
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  updateCurtain();
+})();
+</script>
+</body>
+</html>
