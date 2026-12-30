@@ -21,6 +21,11 @@ themeBtn.addEventListener("click", () => {
   const next = getCurrentTheme() === "dark" ? "light" : "dark";
   rootEl.setAttribute("data-theme", next);
   applyThemeUI(next);
+  try {
+    localStorage.setItem("monsoon-cup-theme", next);
+  } catch {
+    // Keep the current page usable when browser storage is blocked.
+  }
 });
 applyThemeUI(getCurrentTheme());
 
@@ -320,15 +325,28 @@ const espressoRingSVG = `
   </svg>
 `;
 
-let currentDrinkId = drinks[0].id;
+const drinkStorageKey = "monsoon-cup-drink";
+let selectedDrink = drinks[0];
+try {
+  const savedDrinkId = localStorage.getItem(drinkStorageKey);
+  selectedDrink = drinks.find(drink => drink.id === savedDrinkId) ?? selectedDrink;
+} catch {
+  // Use the default drink when browser storage is blocked.
+}
 let selectDrink3D = () => {};
 const listEl = document.getElementById("list");
+const nowEl = document.getElementById("now");
+
+function updateDrinkLabel() {
+  nowEl.textContent = "In the cup now: " + selectedDrink.name.toLowerCase() + ".";
+}
+updateDrinkLabel();
 
 function renderMenu(filter = "all") {
   listEl.innerHTML = "";
   const visible = filter === "all" ? drinks : drinks.filter(d => d.category === filter);
   visible.forEach(drink => {
-    const isActive = drink.id === currentDrinkId;
+    const isActive = drink.id === selectedDrink.id;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "drink-card";
@@ -351,8 +369,13 @@ function renderMenu(filter = "all") {
       </div>
     `;
     btn.onclick = () => {
-      currentDrinkId = drink.id;
-      document.getElementById("now").textContent = "In the cup now: " + drink.name.toLowerCase() + ".";
+      selectedDrink = drink;
+      updateDrinkLabel();
+      try {
+        localStorage.setItem(drinkStorageKey, drink.id);
+      } catch {
+        // Drink selection still works for the current page.
+      }
       selectDrink3D(drink);
       renderMenu(filter);
       document.getElementById("stage").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -427,9 +450,9 @@ function makeWoodCoasterTextures() {
         * Math.max(0, Math.sin(x * 0.084 + y * 0.61));
       const variation = broad + fine - pore * 20 + 4 * Math.sin(x / 102 + y / 64);
       const index = (y * size + x) * 4;
-      wood.data[index] = 146 + variation;
-      wood.data[index + 1] = 91 + variation * 0.81;
-      wood.data[index + 2] = 52 + variation * 0.58;
+      wood.data[index] = 130 + variation;
+      wood.data[index + 1] = 90 + variation * 0.81;
+      wood.data[index + 2] = 62 + variation * 0.58;
       wood.data[index + 3] = 255;
       const relief = 134 + fine * 2.5 - pore * 43;
       bump.data[index] = bump.data[index + 1] = bump.data[index + 2] = relief;
@@ -451,11 +474,11 @@ function makeSaucerGlazeTexture() {
   const ctx = canvas.getContext("2d");
   const center = size / 2;
   const glaze = ctx.createRadialGradient(center, center, 0, center, center, center);
-  glaze.addColorStop(0, "#e9dfce");
-  glaze.addColorStop(0.37, "#e9dfce");
-  glaze.addColorStop(0.49, "#f5eee3");
-  glaze.addColorStop(0.86, "#f8f1e6");
-  glaze.addColorStop(1, "#eee3d2");
+  glaze.addColorStop(0, "#d9d0c1");
+  glaze.addColorStop(0.37, "#d9d0c1");
+  glaze.addColorStop(0.49, "#e6ded1");
+  glaze.addColorStop(0.86, "#eae2d6");
+  glaze.addColorStop(1, "#dfd4c4");
   ctx.fillStyle = glaze;
   ctx.fillRect(0, 0, size, size);
 
@@ -819,10 +842,10 @@ try {
   const lathe = pts => new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), 72);
 
   const cupMat = new T.MeshPhysicalMaterial({
-    color: 0xa94430,
-    roughness: 0.34,
-    clearcoat: 0.48,
-    clearcoatRoughness: 0.23,
+    color: 0x985d48,
+    roughness: 0.46,
+    clearcoat: 0.26,
+    clearcoatRoughness: 0.36,
     bumpMap: bumpTex,
     bumpScale: 0.004,
     side: T.DoubleSide
@@ -843,9 +866,9 @@ try {
   });
   const saucerMat = new T.MeshPhysicalMaterial({
     map: makeSaucerGlazeTexture(),
-    roughness: 0.34,
-    clearcoat: 0.48,
-    clearcoatRoughness: 0.24,
+    roughness: 0.39,
+    clearcoat: 0.37,
+    clearcoatRoughness: 0.29,
     side: T.DoubleSide
   });
 
@@ -984,7 +1007,9 @@ try {
     drinkTextures[drink.id] = makeDrinkTexture(drink.id, reveal => { setCappuccinoArt = reveal; });
   });
 
-  let activeDrink = drinks[0];
+  let activeDrink = selectedDrink;
+  const revealDuration = 1.1;
+  if (activeDrink.id === "cappuccino") setCappuccinoArt(1);
   const emptyLevel = -0.10;
   const fullLevel = 0.84;
   const refillDelay = 0.24;
@@ -994,7 +1019,7 @@ try {
   let pourElapsed = pourDuration;
   let previousLevel = fullLevel;
   let pendingDrink = null;
-  let artElapsed = 0;
+  let artElapsed = revealDuration;
   const liquidMat = new T.MeshPhysicalMaterial({
     map: drinkTextures[activeDrink.id],
     roughness: activeDrink.roughness,
@@ -1133,7 +1158,8 @@ try {
   const capGeoR = shapeBeanHalf(new T.CircleGeometry(1, 36).rotateY(-Math.PI / 2), 1);
 
   const beans = [];
-  for (let i = 0; i < 16; i++) {
+  const beanCount = 16;
+  for (let i = 0; i < beanCount; i++) {
     const b = new T.Group();
     const leftHalf = new T.Group();
     const rightHalf = new T.Group();
@@ -1146,7 +1172,8 @@ try {
 
     const side = i % 2 === 0 ? -1 : 1;
     b.userData = {
-      a: (i / 16) * Math.PI * 2,
+      a: (i / beanCount) * Math.PI * 2,
+      size: 0.76 + (i % 4) * 0.035,
       r: 2.65 + (i % 3) * 0.32,
       h: -0.65 + ((i * 7) % 16) / 6.8,
       leftHalf,
@@ -1445,7 +1472,6 @@ try {
     }
 
     if (!calm && !pendingDrink && activeDrink.id === "cappuccino" && flowTime >= flowDuration + fallTime) {
-      const revealDuration = 1.1;
       artElapsed = Math.min(revealDuration, artElapsed + dt);
       setCappuccinoArt(smoothstep(artElapsed / revealDuration));
     }
@@ -1484,7 +1510,7 @@ try {
         g.position.y + (u.h + bob * 0.14 + easedCrack * (i % 2 === 0 ? 0.35 : -0.3)) * scaleFactor,
         Math.sin(angle) * radius
       );
-      b.scale.setScalar(scaleFactor * (1 - easedMargin * 0.22));
+      b.scale.setScalar(scaleFactor * u.size * (1 - easedMargin * 0.22));
       b.rotation.set(
         i + bob * 0.22 + easedCrack * 1.4,
         i * 0.8 + motionTime * (0.16 + (i % 3) * 0.025) + easedCrack * 1.1,

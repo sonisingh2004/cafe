@@ -15,8 +15,16 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: `
+          try {
+            const theme = localStorage.getItem("monsoon-cup-theme");
+            if (theme === "light" || theme === "dark") {
+              document.documentElement.setAttribute("data-theme", theme);
+            }
+          } catch {}
+        ` }} />
         <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body>{children}</body>

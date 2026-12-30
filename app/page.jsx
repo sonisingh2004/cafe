@@ -1,3 +1,4 @@
+import Image from "next/image";
 import CafeScripts from "./cafe-scripts";
 
 export default function Home() {
@@ -37,17 +38,18 @@ export default function Home() {
       <main id="top">
         {/* Hero Section */}
         <section className="hero-section relative pt-[36px] pb-[48px] phone:pt-[24px]">
+          <div aria-hidden="true" className="hero-cafe-ambience pointer-events-none absolute inset-0 tablet:hidden" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 left-1/2 [background:radial-gradient(ellipse_at_50%_53%,rgba(211,145,73,0.18),transparent_68%)] tablet:hidden" />
           <div className="container hero-grid tablet:grid-cols-[1fr] grid grid-cols-[1fr_1.08fr] items-center gap-[32px] phone:gap-[16px] min-h-[min(76vh,620px)]">
             <div className="hero-copy">
               <span className="eyebrow mb-[12px] inline-flex items-center gap-[8px] text-[0.78rem] font-bold tracking-[0.1em] uppercase text-cafe-brass before:inline-block before:h-[1.5px] before:w-[18px] before:bg-cafe-brass">Specialty Coffee &amp; Rainy-Day Bakehouse</span>
               <h1>Stay till the rain stops.</h1>
               <p className="lead mt-[20px] mb-[28px] max-w-[46ch] text-[1.08rem] text-cafe-muted phone:mt-[14px] phone:mb-[20px]">
-                <span className="phone:hidden">Slow-brewed South Indian filter coffee, toasted cardamom bakes, and a quiet window seat by Lake Road. Drag our glazed stoneware cup to inspect it, or pick a drink from the menu to pour a fresh cup.</span>
-                <span className="hidden phone:inline">South Indian filter coffee, cardamom bakes, and a quiet seat by the window. Drag the cup to spin it.</span>
+                South Indian filter coffee, cardamom bakes, and a window seat on Lake Road.
               </p>
               <div className="flex flex-wrap gap-[12px] mb-[34px] phone:mb-[20px]">
                 <a href="#menu" className="btn btn-primary">Explore Menu &darr;</a>
-                <a href="#visit" className="btn btn-secondary">Visit Us</a>
+                <a href="#visit" className="inline-flex items-center rounded-sm px-[8px] text-[0.92rem] font-semibold text-cafe-muted underline decoration-cafe-brass/50 underline-offset-4 hover:text-cafe-ink">Visit Us</a>
               </div>
               <div className="info-strip flex flex-wrap gap-x-[22px] gap-y-[14px] pt-[22px] phone:gap-y-[10px] phone:pt-[14px] [border-top:1px_solid_var(--line)] text-[0.88rem] text-cafe-muted">
                 <span className="info-item inline-flex items-center gap-[7px] font-medium [&_svg]:size-[15px] [&_svg]:text-cafe-brass">
@@ -65,8 +67,9 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="stage-wrap pointer-events-auto relative flex h-[min(72vh,560px)] w-full items-center justify-center rounded-[28px] [background:radial-gradient(circle_at_50%_42%,var(--brass-soft),transparent_68%)] tablet-only:h-[420px] phone:h-[370px]">
-              <div id="stage" className="size-full cursor-grab touch-pan-y rounded-[28px] tablet:overflow-hidden active:cursor-grabbing [&_canvas]:block [&_canvas]:size-full" role="img" aria-label="Interactive 3D terracotta coffee cup on a cream saucer with wooden coaster, latte art, rising steam, and floating roasted coffee beans"></div>
+            <div className="stage-wrap pointer-events-auto relative flex h-[min(72vh,560px)] w-full items-center justify-center rounded-[28px] tablet:[background:radial-gradient(ellipse_at_50%_55%,rgba(211,145,73,0.18),transparent_70%)] tablet-only:h-[420px] phone:h-[370px]">
+              <div aria-hidden="true" className="hero-cafe-ambience hero-cafe-ambience-stacked pointer-events-none absolute inset-0 hidden tablet:block" />
+              <div id="stage" className="size-full tablet:relative cursor-grab touch-pan-y rounded-[28px] tablet:overflow-hidden active:cursor-grabbing [&_canvas]:block [&_canvas]:size-full" role="img" aria-label="Interactive 3D terracotta coffee cup on a cream saucer with wooden coaster, latte art, rising steam, and floating roasted coffee beans"></div>
               <div className="drag-hint pointer-events-none absolute bottom-[14px] left-1/2 rounded-[999px] bg-cafe-glass px-[14px] py-[6px] text-[0.74rem] font-semibold tracking-[0.06em] whitespace-nowrap uppercase text-cafe-muted backdrop-blur-[8px] select-none [border:1px_solid_var(--line)] [transform:translateX(-50%)] phone:top-full phone:bottom-auto phone:mt-[4px]">
                 <span className="phone:hidden">Drag to spin &amp; tilt</span>
                 <span className="hidden phone:inline">Drag to spin</span>
@@ -76,7 +79,7 @@ export default function Home() {
         </section>
 
         {/* Our Story & Craft Section */}
-        <section id="story" className="band relative z-[2] py-[76px] [border-top:1px_solid_var(--line)] phone:py-[56px] band-alt">
+        <section id="story" className="band relative z-[2] py-[76px] [border-top:1px_solid_var(--line)] phone:py-[56px] band-alt linen-background">
           <div className="container story-grid tablet:grid-cols-[1fr] grid grid-cols-[1.05fr_0.95fr] items-center gap-[44px]">
             <div className="story-copy [&_p]:mt-[16px] [&_p]:max-w-[56ch] [&_p]:text-cafe-muted">
               <span className="eyebrow mb-[12px] inline-flex items-center gap-[8px] text-[0.78rem] font-bold tracking-[0.1em] uppercase text-cafe-brass before:inline-block before:h-[1.5px] before:w-[18px] before:bg-cafe-brass">Our Story &amp; Craft</span>
@@ -209,39 +212,49 @@ export default function Home() {
         </section>
 
         {/* Atmosphere & Experience Section */}
-        <section id="atmosphere" className="band relative z-[2] py-[76px] [border-top:1px_solid_var(--line)] phone:py-[56px]">
+        <section id="atmosphere" className="band relative z-[2] bg-cafe-bg py-[76px] [border-top:1px_solid_var(--line)] phone:py-[56px]">
           <div className="container">
             <div className="section-head mb-[36px] flex flex-wrap items-end justify-between gap-[18px]">
               <div>
-                <span className="eyebrow mb-[12px] inline-flex items-center gap-[8px] text-[0.78rem] font-bold tracking-[0.1em] uppercase text-cafe-brass before:inline-block before:h-[1.5px] before:w-[18px] before:bg-cafe-brass">The Space</span>
-                <h2>Atmosphere &amp; experience</h2>
-                <p className="sub mt-[10px] max-w-[52ch] text-cafe-muted">Designed like a warm living room where time slows down to the pace of a pour-over.</p>
+                <span className="eyebrow mb-[12px] inline-flex items-center gap-[8px] text-[0.78rem] font-bold tracking-[0.1em] uppercase text-cafe-olive before:inline-block before:h-[1.5px] before:w-[18px] before:bg-cafe-olive">The Space</span>
+                <h2>Inside Monsoon Cup</h2>
+                <p className="sub mt-[10px] max-w-[52ch] text-cafe-muted">A window seat on Lake Road, brass-filter coffee at the bar, and vinyl in the corner.</p>
               </div>
+            </div>
+
+            <div className="relative mb-[20px] h-[clamp(240px,29vw,340px)] overflow-hidden rounded-[22px] bg-cafe-olive-soft [border:1px_solid_var(--line)] phone:h-[clamp(180px,52vw,245px)]">
+              <Image
+                src="/rainy-window-seat.webp"
+                alt="An olive cushion and a half-finished coffee beside the rain-streaked café window"
+                fill
+                sizes="(max-width: 1180px) calc(100vw - 48px), 1132px"
+                className="object-cover object-[50%_57%]"
+              />
             </div>
 
             <div className="bento-grid tablet-only:grid-cols-[1fr_1fr] phone:grid-cols-[1fr] grid grid-cols-[repeat(3,1fr)] gap-[20px]">
               <div className="vibe-card relative flex flex-col gap-[14px] overflow-hidden rounded-[22px] bg-cafe-surface [border:1px_solid_var(--line)] px-[26px] py-[28px] [box-shadow:0_4px_18px_var(--shadow)]">
-                <div className="vibe-icon flex size-[44px] items-center justify-center rounded-[14px] bg-cafe-brass-soft text-cafe-brass" aria-hidden="true">
+                <div className="vibe-icon flex size-[44px] items-center justify-center rounded-[14px] bg-cafe-olive-soft text-cafe-olive" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="12" y1="3" x2="12" y2="21" /></svg>
                 </div>
                 <h3>The Window Seats</h3>
-                <p>Deep teak ledges facing Lake Road with soft linen cushions, natural overcast daylight, and power outlets tucked neatly beneath every table.</p>
+                <p>Teak window ledges, linen cushions, and outlets under the tables.</p>
               </div>
 
               <div className="vibe-card relative flex flex-col gap-[14px] overflow-hidden rounded-[22px] bg-cafe-surface [border:1px_solid_var(--line)] px-[26px] py-[28px] [box-shadow:0_4px_18px_var(--shadow)]">
-                <div className="vibe-icon flex size-[44px] items-center justify-center rounded-[14px] bg-cafe-brass-soft text-cafe-brass" aria-hidden="true">
+                <div className="vibe-icon flex size-[44px] items-center justify-center rounded-[14px] bg-cafe-olive-soft text-cafe-olive" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1" /><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z" /><line x1="6" y1="1" x2="6" y2="4" /><line x1="10" y1="1" x2="10" y2="4" /><line x1="14" y1="1" x2="14" y2="4" /></svg>
                 </div>
                 <h3>Slow Pour Bar</h3>
-                <p>Pull up a stool to watch brass filter drips, hand-whisked Uji matcha, and simmering pots of crushed ginger and cardamom masala chai.</p>
+                <p>Watch the brass filter drip or order a ginger-cardamom chai.</p>
               </div>
 
               <div className="vibe-card relative flex flex-col gap-[14px] overflow-hidden rounded-[22px] bg-cafe-surface [border:1px_solid_var(--line)] px-[26px] py-[28px] [box-shadow:0_4px_18px_var(--shadow)]">
-                <div className="vibe-icon flex size-[44px] items-center justify-center rounded-[14px] bg-cafe-brass-soft text-cafe-brass" aria-hidden="true">
+                <div className="vibe-icon flex size-[44px] items-center justify-center rounded-[14px] bg-cafe-olive-soft text-cafe-olive" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="3" /></svg>
                 </div>
                 <h3>Rainy Day Reads &amp; Vinyl</h3>
-                <p>Borrow from our shelf of indie magazines and short fiction while warm jazz, acoustic folk, and monsoon rain softly fill the room.</p>
+                <p>Grab a short story from the shelf and put on a side of rain and vinyl.</p>
 
                 {/* Interactive 33⅓ RPM Vinyl Record Player */}
                 <div className="vinyl-player mt-auto flex items-center gap-[14px] pt-[14px] [border-top:1px_dashed_var(--line)]" id="vinyl-player">
@@ -276,7 +289,7 @@ export default function Home() {
         </section>
 
         {/* Testimonials / Guest Notes */}
-        <section id="notes" className="band relative z-[2] py-[76px] [border-top:1px_solid_var(--line)] phone:py-[56px] band-alt">
+        <section id="notes" className="band relative z-[2] py-[76px] [border-top:1px_solid_var(--line)] phone:py-[56px] band-alt linen-background">
           <div className="container">
             <div className="section-head mb-[36px] flex flex-wrap items-end justify-between gap-[18px]">
               <div>
@@ -285,30 +298,30 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="quotes-grid tablet-only:grid-cols-[1fr_1fr] phone:grid-cols-[1fr] grid grid-cols-[repeat(3,1fr)] gap-[20px]">
-              <div className="quote-card flex flex-col justify-between gap-[18px] rounded-[20px] bg-cafe-surface [border:1px_solid_var(--line)] p-[26px] [box-shadow:0_3px_14px_var(--shadow)]">
-                <blockquote>“The filter coffee arrives piping hot in stoneware with real frothy crema. Sitting by the rain-streaked glass with a plate of pakodas is my favorite Friday ritual.”</blockquote>
-                <div className="quote-author flex flex-col text-[0.88rem] text-cafe-muted">
+            <div className="quotes-grid tablet-only:grid-cols-[1fr_1fr] phone:grid-cols-[1fr] grid grid-cols-[repeat(3,1fr)] gap-x-[32px] gap-y-[24px]">
+              <figure className="m-0 flex flex-col gap-[16px] pt-[18px] pr-[12px] [border-top:1px_solid_var(--line-strong)]">
+                <blockquote className="m-0 font-editorial text-[1.12rem] leading-[1.48]">“The filter coffee arrives piping hot in stoneware with real frothy crema. Sitting by the rain-streaked glass with a plate of pakodas is my favorite Friday ritual.”</blockquote>
+                <figcaption className="quote-author flex flex-col text-[0.88rem] text-cafe-muted">
                   <strong>Ananya R.</strong>
                   <span>Architect &amp; Lake Road regular</span>
-                </div>
-              </div>
+                </figcaption>
+              </figure>
 
-              <div className="quote-card flex flex-col justify-between gap-[18px] rounded-[20px] bg-cafe-surface [border:1px_solid_var(--line)] p-[26px] [box-shadow:0_3px_14px_var(--shadow)]">
-                <blockquote>“Quiet enough to read a chapter, warm enough to feel like home. Their cardamom croissant and double espresso never miss.”</blockquote>
-                <div className="quote-author flex flex-col text-[0.88rem] text-cafe-muted">
+              <figure className="m-0 flex flex-col gap-[16px] pt-[18px] pr-[12px] [border-top:1px_solid_var(--line-strong)]">
+                <blockquote className="m-0 font-editorial text-[1.12rem] leading-[1.48]">“Quiet enough to read a chapter, warm enough to feel like home. Their cardamom croissant and double espresso never miss.”</blockquote>
+                <figcaption className="quote-author flex flex-col text-[0.88rem] text-cafe-muted">
                   <strong>Rohan M.</strong>
                   <span>Product designer</span>
-                </div>
-              </div>
+                </figcaption>
+              </figure>
 
-              <div className="quote-card flex flex-col justify-between gap-[18px] rounded-[20px] bg-cafe-surface [border:1px_solid_var(--line)] p-[26px] [box-shadow:0_3px_14px_var(--shadow)]">
-                <blockquote>“I came in to wait out a twenty-minute downpour and stayed three hours. Hands down the best masala chai and vinyl playlist in the neighborhood.”</blockquote>
-                <div className="quote-author flex flex-col text-[0.88rem] text-cafe-muted">
+              <figure className="m-0 flex flex-col gap-[16px] pt-[18px] pr-[12px] [border-top:1px_solid_var(--line-strong)]">
+                <blockquote className="m-0 font-editorial text-[1.12rem] leading-[1.48]">“I came in to wait out a twenty-minute downpour and stayed three hours. Hands down the best masala chai and vinyl playlist in the neighborhood.”</blockquote>
+                <figcaption className="quote-author flex flex-col text-[0.88rem] text-cafe-muted">
                   <strong>Meera S.</strong>
                   <span>Book illustrator</span>
-                </div>
-              </div>
+                </figcaption>
+              </figure>
             </div>
           </div>
         </section>

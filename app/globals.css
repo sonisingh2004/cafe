@@ -12,6 +12,8 @@
   --color-cafe-glass: var(--surface-glass);
   --color-cafe-ink: var(--ink);
   --color-cafe-muted: var(--ink-muted);
+  --color-cafe-olive: var(--olive);
+  --color-cafe-olive-soft: var(--olive-soft);
   --color-cafe-surface: var(--surface);
   --color-cafe-terracotta: var(--terracotta);
   --color-cafe-terracotta-hover: var(--terracotta-hover);
@@ -36,6 +38,8 @@
     --terracotta-hover: #9E3C26;
     --brass: #9A6B2F;
     --brass-soft: rgba(154, 107, 47, 0.12);
+    --olive: #566044;
+    --olive-soft: rgba(86, 96, 68, 0.14);
     --ring-color: rgba(110, 62, 32, 0.20);
     --ring-color-active: rgba(138, 62, 32, 0.28);
     --line: rgba(36, 25, 20, 0.13);
@@ -65,6 +69,8 @@
       --terracotta-hover: #E06B50;
       --brass: #D9A75A;
       --brass-soft: rgba(217, 167, 90, 0.15);
+      --olive: #b6bf98;
+      --olive-soft: rgba(182, 191, 152, 0.15);
       --ring-color: rgba(217, 167, 90, 0.18);
       --ring-color-active: rgba(209, 92, 66, 0.30);
       --line: rgba(239, 230, 220, 0.13);
@@ -91,6 +97,8 @@
     --terracotta-hover: #E06B50;
     --brass: #D9A75A;
     --brass-soft: rgba(217, 167, 90, 0.15);
+    --olive: #b6bf98;
+    --olive-soft: rgba(182, 191, 152, 0.15);
     --ring-color: rgba(217, 167, 90, 0.18);
     --ring-color-active: rgba(209, 92, 66, 0.30);
     --line: rgba(239, 230, 220, 0.13);
@@ -136,6 +144,34 @@
     p { margin: 0; }
   }
 
+  .hero-cafe-ambience {
+    --hero-amber-glow: radial-gradient(ellipse 20% 24% at 71% 20%, rgba(231, 157, 73, 0.19), transparent 100%);
+    background: url("/hero-cafe-daylight.webp") center 28% / cover no-repeat;
+    filter: saturate(0.84);
+    opacity: 0.56;
+    mask-image: radial-gradient(ellipse 69% 70% at 79% 24%, #000 22%, transparent 91%);
+  }
+
+  .hero-cafe-ambience-stacked {
+    --hero-amber-glow: radial-gradient(ellipse 34% 28% at 54% 20%, rgba(231, 157, 73, 0.16), transparent 100%);
+    background-position: 70% top;
+    mask-image: radial-gradient(ellipse 72% 64% at 56% 31%, #000 16%, transparent 92%);
+  }
+
+  :root[data-theme="dark"] .hero-cafe-ambience {
+    background-image: var(--hero-amber-glow), url("/hero-cafe-ambience.webp");
+    filter: brightness(0.76) saturate(0.82);
+    opacity: 0.67;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .hero-cafe-ambience {
+      background-image: var(--hero-amber-glow), url("/hero-cafe-ambience.webp");
+      filter: brightness(0.76) saturate(0.82);
+      opacity: 0.67;
+    }
+  }
+
   .container {
     @apply relative z-[1] mx-auto my-0 w-full max-w-[1180px] px-[24px];
   }
@@ -174,10 +210,27 @@
   /* -------------------------------------------------------------------------
      4. Generic Section Layout
      ------------------------------------------------------------------------- */
-  section.band-alt { background: rgba(239, 232, 222, 0.78); }
-  :root[data-theme="dark"] section.band-alt { background: rgba(33, 25, 21, 0.78); }
+  section.band-alt { background-color: rgba(239, 232, 222, 0.78); }
+  :root[data-theme="dark"] section.band-alt { background-color: rgba(33, 25, 21, 0.78); }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) section.band-alt { background: rgba(33, 25, 21, 0.78); }
+    :root:not([data-theme="light"]) section.band-alt { background-color: rgba(33, 25, 21, 0.78); }
+  }
+
+  .linen-background {
+    background-image:
+      repeating-linear-gradient(0deg, rgba(105, 83, 62, 0.055) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, var(--linen-thread-light, rgba(255, 246, 229, 0.105)) 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(90deg, transparent 0 11px, rgba(105, 83, 62, 0.04) 11px 12px);
+  }
+
+  :root[data-theme="dark"] .linen-background {
+    --linen-thread-light: rgba(237, 221, 198, 0.035);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .linen-background {
+      --linen-thread-light: rgba(237, 221, 198, 0.035);
+    }
   }
 
   /* -------------------------------------------------------------------------
@@ -385,10 +438,6 @@
   /* -------------------------------------------------------------------------
      9. Customer Notes / Testimonials
      ------------------------------------------------------------------------- */
-  .quote-card blockquote {
-    @apply m-0 font-editorial text-[1.12rem] leading-[1.48];
-  }
-
   .quote-author strong {
     @apply font-semibold text-cafe-ink;
   }
