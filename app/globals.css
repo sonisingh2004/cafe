@@ -147,7 +147,7 @@
   .hero-cafe-ambience {
     --hero-amber-glow: radial-gradient(ellipse 20% 24% at 71% 20%, rgba(231, 157, 73, 0.19), transparent 100%);
     background: url("/hero-cafe-daylight.webp") center 28% / cover no-repeat;
-    filter: saturate(0.84);
+    filter: brightness(0.86) saturate(0.84);
     opacity: 0.56;
     mask-image: radial-gradient(ellipse 69% 70% at 79% 24%, #000 22%, transparent 91%);
   }
@@ -261,16 +261,16 @@
   }
 
   .drink-card {
-    @apply relative flex cursor-pointer flex-col justify-between gap-[16px] overflow-hidden rounded-[20px] bg-cafe-surface p-[22px] text-left text-inherit [border:1px_solid_var(--line)] [font:inherit] [box-shadow:0_3px_12px_var(--shadow)] [transition:transform_.2s_ease,border-color_.2s_ease,box-shadow_.2s_ease];
+    @apply relative flex cursor-pointer flex-col justify-between gap-[18px] overflow-hidden rounded-[20px] bg-cafe-surface p-[24px] text-left text-inherit [border:1px_solid_var(--line)] [font:inherit] [box-shadow:0_3px_12px_var(--shadow)] [transition:transform_.2s_ease,border-color_.2s_ease,box-shadow_.2s_ease];
   }
 
   /* Organic hand-crafted Espresso Ring Stain SVG behind each drink card */
   .espresso-ring {
     position: absolute;
-    right: -28px;
-    bottom: -34px;
-    width: 170px;
-    height: 170px;
+    right: -24px;
+    bottom: -32px;
+    width: 156px;
+    height: 156px;
     pointer-events: none;
     color: var(--ring-color);
     opacity: 0;
@@ -282,30 +282,36 @@
   }
 
   .drink-card:hover .espresso-ring {
-    opacity: 0.85;
+    opacity: 0.75;
     transform: scale(1) rotate(-4deg);
   }
 
   .drink-card[aria-pressed="true"] .espresso-ring {
-    opacity: 1;
+    opacity: 0.95;
     color: var(--ring-color-active);
     transform: scale(1.06) rotate(8deg);
   }
 
   .drink-card:hover {
-    @apply border-cafe-brass [transform:translateY(-3px)] [box-shadow:0_10px_26px_var(--shadow-lg)];
+    @apply border-cafe-brass [transform:translateY(-2px)] [box-shadow:0_10px_24px_var(--shadow-lg)];
   }
 
   .drink-card[aria-pressed="true"] {
-    @apply border-cafe-terracotta [box-shadow:0_0_0_2px_rgba(184,74,50,.22),0_10px_26px_var(--shadow-lg)];
+    @apply border-cafe-terracotta [box-shadow:0_0_0_1.5px_rgba(184,74,50,.28),0_10px_24px_var(--shadow-lg)];
   }
 
   .drink-card[aria-pressed="true"] .drink-title {
     @apply text-cafe-terracotta;
   }
 
-  .drink-card[aria-pressed="true"] .pour-pill {
-    @apply bg-cafe-terracotta text-[#fcf9f4];
+  .drink-thumb {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 8px var(--shadow);
   }
 
   /* -------------------------------------------------------------------------

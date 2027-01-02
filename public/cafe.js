@@ -1,3 +1,4 @@
+(() => {
 // ---------------------------------------------------------------------------
 // 1. Theme Toggle (Light / Dark)
 // ---------------------------------------------------------------------------
@@ -218,6 +219,7 @@ const drinks = [
     desc: "South Indian brass-filter decoction with frothed milk",
     notes: "Jaggery · Roasted Nut",
     price: 90,
+    image: "/drinks/filter.jpg",
     colorHex: 0x8a4f24,
     swatch: "radial-gradient(circle at 35% 30%, #f2d4b1, #8a4f24 62%, #592e12)",
     roughness: 0.24,
@@ -230,6 +232,7 @@ const drinks = [
     desc: "A short, dark double shot pulled under thick crema",
     notes: "Dark Cocoa · Molasses",
     price: 110,
+    image: "/drinks/espresso.jpg",
     colorHex: 0x2a1208,
     swatch: "radial-gradient(circle at 38% 32%, #8b4a1e, #361708 58%, #180802)",
     roughness: 0.14,
@@ -242,6 +245,7 @@ const drinks = [
     desc: "Rich espresso folded beneath velvety microfoam art",
     notes: "Toasted Cream · Caramel",
     price: 160,
+    image: "/drinks/cappuccino.jpg",
     colorHex: 0xd9b183,
     swatch: "radial-gradient(circle at 40% 35%, #fff6e8, #d9b183 65%, #9c6a3e)",
     roughness: 0.42,
@@ -254,6 +258,7 @@ const drinks = [
     desc: "Crushed ginger and green cardamom boiled with milk",
     notes: "Warm Spice · Honey",
     price: 60,
+    image: "/drinks/chai.jpg",
     colorHex: 0xb8763e,
     swatch: "radial-gradient(circle at 35% 32%, #e6b888, #b8763e 65%, #7c4921)",
     roughness: 0.22,
@@ -266,10 +271,25 @@ const drinks = [
     desc: "Ceremonial green tea whisked into silky warm milk",
     notes: "Sweet Grass · Umami",
     price: 190,
+    image: "/drinks/matcha.jpg",
     colorHex: 0x7a9e3e,
     swatch: "radial-gradient(circle at 38% 32%, #eef4d6, #7a9e3e 64%, #4f6b24)",
     roughness: 0.36,
     clearcoat: 0.28
+  },
+  {
+    id: "coldbrew",
+    category: "coffee",
+    iced: true,
+    name: "Estate cold brew",
+    desc: "18-hour slow-steeped Chikmagalur Peaberry over clear ice",
+    notes: "Cacao Nib · Dried Fig",
+    price: 150,
+    image: "/drinks/coldbrew.jpg",
+    colorHex: 0x3b1d0e,
+    swatch: "radial-gradient(circle at 36% 32%, #7a4221, #3b1d0e 64%, #1d0c04)",
+    roughness: 0.12,
+    clearcoat: 0.9
   }
 ];
 
@@ -298,11 +318,14 @@ const listEl = document.getElementById("list");
 const nowEl = document.getElementById("now");
 
 function updateDrinkLabel() {
-  nowEl.textContent = "In the cup now: " + selectedDrink.name.toLowerCase() + ".";
+  if (nowEl) {
+    nowEl.textContent = "In the cup now: " + selectedDrink.name.toLowerCase() + ".";
+  }
 }
 updateDrinkLabel();
 
 function renderMenu(filter = "all") {
+  if (!listEl) return;
   listEl.innerHTML = "";
   const visible = filter === "all" ? drinks : drinks.filter(d => d.category === filter);
   visible.forEach(drink => {
@@ -313,19 +336,26 @@ function renderMenu(filter = "all") {
     btn.setAttribute("aria-pressed", isActive ? "true" : "false");
     btn.innerHTML = `
       ${espressoRingSVG}
-      <div class="drink-top relative z-[1] flex items-start gap-[14px]">
-        <span class="swatch size-[42px] shrink-0 rounded-[50%] [border:2px_solid_var(--line)] [box-shadow:inset_0_2px_6px_rgba(0,0,0,.25),0_3px_10px_var(--shadow)]" style="background:${drink.swatch}" aria-hidden="true"></span>
-        <div>
-          <div class="drink-title mb-[4px] font-editorial text-[1.32rem] leading-[1.2]">${drink.name}</div>
-          <div class="drink-desc text-[0.92rem] text-cafe-muted">${drink.desc}</div>
+      <div class="relative z-[1] flex items-start gap-[14px]">
+        <img
+          src="${drink.image}"
+          alt="${drink.name}"
+          loading="lazy"
+          class="drink-thumb"
+        />
+        <div class="min-w-0 flex-1">
+          <div class="mb-[6px] flex items-baseline justify-between gap-[10px]">
+            <div class="drink-title font-editorial text-[1.28rem] leading-[1.2]">${drink.name}</div>
+            <div class="drink-price shrink-0 font-editorial text-[1.15rem] leading-none text-cafe-ink">₹${drink.price}</div>
+          </div>
+          <div class="drink-desc text-[0.88rem] leading-[1.45] text-cafe-muted">${drink.desc}</div>
         </div>
       </div>
-      <div class="drink-footer relative z-[1] flex items-center justify-between pt-[12px] text-[0.9rem] [border-top:1px_dashed_var(--line)]">
-        <span class="drink-notes text-[0.8rem] font-semibold text-cafe-brass">${drink.notes}</span>
-        <span class="drink-price-wrap inline-flex items-center gap-[10px]">
-          <span class="pour-pill rounded-[999px] bg-cafe-alt px-[10px] py-[4px] text-[0.72rem] font-bold tracking-[0.05em] uppercase text-cafe-muted">${isActive ? "In cup" : "Pour"}</span>
-          <span class="drink-price text-[1.05rem] font-bold">₹${drink.price}</span>
-        </span>
+      <div class="relative z-[1] flex items-center justify-between pt-[12px] [border-top:1px_dashed_var(--line)]">
+        <span class="drink-notes text-[0.75rem] font-semibold tracking-[0.04em] uppercase text-cafe-brass">${drink.notes}</span>
+        ${isActive
+          ? '<span class="inline-flex items-center gap-[6px] text-[0.74rem] font-bold tracking-[0.06em] uppercase text-cafe-terracotta"><span class="size-[6px] rounded-[50%] bg-cafe-terracotta"></span>In cup</span>'
+          : '<span class="text-[0.74rem] font-semibold tracking-[0.05em] uppercase text-cafe-muted">Pour →</span>'}
       </div>
     `;
     btn.onclick = () => {
@@ -611,7 +641,28 @@ function makeDrinkTexture(id, registerArtReveal) {
       ctx.arc(cx + Math.cos(a) * dist, cy + Math.sin(a) * dist, 0.9 + Math.random() * 2.2, 0, Math.PI * 2);
       ctx.fill();
     }
-  } else {
+  } else if (id === "coldbrew") {
+    const coffee = ctx.createRadialGradient(cx - 43, cy - 54, 12, cx, cy, R);
+    coffee.addColorStop(0, "#d5a275");
+    coffee.addColorStop(0.46, "#bd8759");
+    coffee.addColorStop(0.9, "#a47147");
+    coffee.addColorStop(1, "#bc8c61");
+    ctx.fillStyle = coffee;
+    ctx.fillRect(0, 0, size, size);
+    // A thin translucent foam film collects around the edge of the coffee.
+    const foamFilm = ctx.createRadialGradient(cx - 5, cy + 3, R * 0.62, cx, cy, R);
+    foamFilm.addColorStop(0, "rgba(244, 220, 186, 0)");
+    foamFilm.addColorStop(0.62, "rgba(244, 220, 186, 0.12)");
+    foamFilm.addColorStop(0.94, "rgba(244, 220, 186, 0.35)");
+    foamFilm.addColorStop(1, "rgba(221, 190, 149, 0.13)");
+    ctx.fillStyle = foamFilm;
+    ctx.fillRect(0, 0, size, size);
+    paintBubbles(460, i => {
+      const angle = Math.random() * Math.PI * 2;
+      const rim = 0.9 + 0.025 * Math.sin(angle * 6) + Math.random() * 0.062;
+      return [angle, R * (i % 9 ? rim : Math.sqrt(Math.random()) * 0.8)];
+    }, 4.5);
+  } else if (id === "matcha") {
     const g = ctx.createRadialGradient(cx, cy, 20, cx, cy, R);
     g.addColorStop(0, "#8eb24a");
     g.addColorStop(0.65, "#6f8f34");
@@ -644,7 +695,7 @@ function makeDrinkTexture(id, registerArtReveal) {
   }
 
   const texture = new THREE.CanvasTexture(c);
-  if (id === "filter" || id === "espresso" || id === "cappuccino") {
+  if (id === "filter" || id === "espresso" || id === "cappuccino" || id === "coldbrew") {
     texture.encoding = THREE.sRGBEncoding;
   }
   if (artLayer) {
@@ -684,6 +735,38 @@ function makeDrinkTexture(id, registerArtReveal) {
   return texture;
 }
 
+function makeColdBrewSwirlTexture() {
+  const canvas = document.createElement("canvas");
+  const width = canvas.width = 384;
+  const height = canvas.height = 192;
+  const ctx = canvas.getContext("2d");
+  const pixels = ctx.createImageData(width, height);
+
+  for (let y = 0; y < height; y++) {
+    const rise = 1 - y / (height - 1);
+    for (let x = 0; x < width; x++) {
+      const angle = x / (width - 1) * Math.PI * 2;
+      // Slender, vertically stretched ribbons curl as the milk sinks.
+      const sweep = angle + 0.34 * Math.sin(rise * 7.1) + 0.16 * Math.sin(rise * 15 - angle);
+      const ribbon = Math.pow(Math.max(0, Math.cos(4 * sweep + 0.6 * Math.sin(angle * 2))), 5);
+      const filament = Math.pow(Math.max(0, Math.cos(7 * sweep - rise * 1.8)), 9);
+      const taper = Math.pow(Math.sin(Math.PI * rise), 0.48);
+      const milk = (0.68 * ribbon + 0.13 * filament) * taper;
+      const gradient = rise * rise * (3 - 2 * rise);
+      const index = (y * width + x) * 4;
+      pixels.data[index] = 123 + gradient * 66 + milk * 62;
+      pixels.data[index + 1] = 75 + gradient * 60 + milk * 65;
+      pixels.data[index + 2] = 45 + gradient * 48 + milk * 60;
+      pixels.data[index + 3] = 255;
+    }
+  }
+
+  ctx.putImageData(pixels, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.encoding = THREE.sRGBEncoding;
+  return texture;
+}
+
 function makeSteamTexture() {
   const width = 96;
   const height = 160;
@@ -715,7 +798,7 @@ function makeSteamTexture() {
   return new THREE.CanvasTexture(canvas);
 }
 
-function makeProceduralEnvMap(renderer) {
+function makeProceduralEnvMap(renderer, glassLighting = false) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
   const envScene = new THREE.Scene();
@@ -735,6 +818,22 @@ function makeProceduralEnvMap(renderer) {
   top.position.set(0, 12, 0);
   top.rotation.x = Math.PI / 2;
   envScene.add(top);
+
+  if (glassLighting) {
+    // Tall softboxes give a cylindrical glass a narrow vertical reflection.
+    for (const [x, width, intensity] of [[-7, 1.25, 2.6], [8, 0.85, 1.7]]) {
+      const panel = new THREE.Mesh(
+        new THREE.PlaneGeometry(width, 13),
+        new THREE.MeshBasicMaterial({
+          color: new THREE.Color(0xfff3dc).multiplyScalar(intensity),
+          toneMapped: false
+        })
+      );
+      panel.position.set(x, 2, 6);
+      panel.lookAt(0, 1, 0);
+      envScene.add(panel);
+    }
+  }
 
   const rt = pmrem.fromScene(envScene, 0.04);
   pmrem.dispose();
@@ -860,7 +959,7 @@ try {
     cupGeometry.addGroup(start, materialIndices.length - start, material);
   }
   cupGeometry.setIndex(materialIndices);
-  addMesh(cupGeometry, [cupMat, interiorMat, footMat]);
+  const cupBody = addMesh(cupGeometry, [cupMat, interiorMat, footMat]);
 
   const handleCurve = new T.CatmullRomCurve3([
     new T.Vector3(1.38, 0.65, 0),
@@ -889,7 +988,7 @@ try {
     }
   }
   handleGeometry.computeVertexNormals();
-  addMesh(handleGeometry, cupMat);
+  const cupHandle = addMesh(handleGeometry, cupMat);
 
   function projectTopUVs(geometry, diameter) {
     const positions = geometry.attributes.position;
@@ -910,7 +1009,7 @@ try {
     [1.49, -0.96], [1.30, -0.987], [1.18, -1.00], [1.10, -1.00],
     [1.02, -0.986], [0.96, -0.967], [0.92, -0.96], [0, -0.96]
   ];
-  addMesh(projectTopUVs(lathe(saucerProfile), 4.58), saucerMat);
+  const saucer = addMesh(projectTopUVs(lathe(saucerProfile), 4.58), saucerMat);
 
   // A small bevel catches light around the edge of the oiled wood.
   const coasterProfile = [
@@ -930,7 +1029,7 @@ try {
     })
   );
 
-  function addContactShadow(geometry, diameter, contactRadius, opacity) {
+  function addContactShadow(geometry, diameter, contactRadius, opacity, color = 0x352215) {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 128;
     const ctx = canvas.getContext("2d");
@@ -945,21 +1044,283 @@ try {
 
     const shadow = new T.Mesh(projectTopUVs(geometry, diameter), new T.MeshBasicMaterial({
       map: new T.CanvasTexture(canvas),
-      color: 0x352215,
+      color,
       transparent: true,
       depthWrite: false,
       opacity
     }));
     shadow.position.y = 0.0025;
     g.add(shadow);
+    return shadow;
   }
 
   // Keep these local to the stack so the contact stays anchored during rotation.
   const saucerWell = saucerProfile.slice(-6);
-  addContactShadow(lathe(saucerWell), saucerWell[0][0] * 2, 0.72, 0.30);
+  const cupShadow = addContactShadow(lathe(saucerWell), saucerWell[0][0] * 2, 0.72, 0.30);
   const coasterContact = new T.CircleGeometry(1.83, 72);
   coasterContact.rotateX(-Math.PI / 2).translate(0, -1.24, 0);
-  addContactShadow(coasterContact, 3.66, 0.68, 0.34);
+  const saucerContactShadow = addContactShadow(coasterContact, 3.66, 0.68, 0.34);
+  const glassContact = new T.CircleGeometry(1.36, 72);
+  glassContact.rotateX(-Math.PI / 2).translate(0, -1.24, 0);
+  const glassContactShadow = addContactShadow(glassContact, 2.72, 0.70, 0.76, 0x211108);
+  glassContactShadow.renderOrder = 1;
+  const spillGeometry = new T.CircleGeometry(1.1, 64);
+  spillGeometry.rotateX(-Math.PI / 2).translate(0, -1.24, 0);
+  const glassLightSpill = addContactShadow(spillGeometry, 2.2, 0.34, 0.16, 0xc47c3f);
+  glassLightSpill.position.set(0.64, 0.004, -0.38);
+  glassLightSpill.scale.z = 0.68;
+  glassLightSpill.renderOrder = 2;
+
+  const glassFloor = -0.99;
+  const glassInnerRadius = 0.92;
+  const glassRadius = 0.906;
+  const liquidBase = glassFloor + 0.012;
+  const glassTop = 1.72;
+  const glassEnvironment = makeProceduralEnvMap(ren, true);
+  const glassDaylight = { value: 0 };
+  const systemDark = matchMedia("(prefers-color-scheme: dark)");
+  const glassMaterial = new T.MeshPhysicalMaterial({
+    color: 0xe5eeed,
+    roughness: 0.10,
+    clearcoat: 1,
+    clearcoatRoughness: 0.11,
+    envMap: glassEnvironment,
+    envMapIntensity: 1.15,
+    transparent: true,
+    opacity: 1,
+    depthWrite: false
+  });
+  glassMaterial.onBeforeCompile = shader => {
+    shader.uniforms.glassDaylight = glassDaylight;
+    shader.vertexShader = "varying float glassHeight;\n" + shader.vertexShader;
+    shader.vertexShader = shader.vertexShader.replace(
+      "#include <begin_vertex>", "#include <begin_vertex>\nglassHeight = position.y;"
+    );
+    shader.fragmentShader = "varying float glassHeight;\nuniform float glassDaylight;\n" + shader.fragmentShader;
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <normal_fragment_maps>",
+      `#include <normal_fragment_maps>
+       float glassEdge = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0);
+       float stripeLeft = exp(-pow(abs(normal.x + 0.75) / 0.042, 2.0));
+       float stripeRight = exp(-pow(abs(normal.x - 0.82) / 0.05, 2.0));
+       float stripeFade = smoothstep(-1.17, -0.96, glassHeight)
+         * (1.0 - smoothstep(1.22, 1.67, glassHeight));
+       float softbox = (0.26 * stripeLeft + 0.075 * stripeRight)
+         * stripeFade * (1.0 - smoothstep(0.30, 0.67, abs(normal.y)));
+       float lip = 0.30 * smoothstep(1.682, 1.717, glassHeight);
+       float daylightWindow = exp(-pow(abs(normal.x - 0.62) / 0.23, 2.0))
+         * stripeFade * (1.0 - smoothstep(0.29, 0.70, abs(normal.y)));
+       float daylightBase = 1.0 - smoothstep(-1.22, -0.96, glassHeight);
+       diffuseColor.a *= clamp(0.012 + 0.49 * glassEdge + softbox + lip
+         + glassDaylight * (0.14 * daylightWindow + 0.17 * daylightBase), 0.0, 0.75);`
+    ).replace(
+      "#include <tonemapping_fragment>",
+      `float darkOutline = clamp(glassEdge * 0.75 + daylightBase * 0.52, 0.0, 0.88);
+       gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.29, 0.23, 0.19), glassDaylight * darkOutline);
+       gl_FragColor.rgb += glassDaylight * vec3(0.36, 0.26, 0.15) * (daylightWindow + lip);
+       #include <tonemapping_fragment>`
+    );
+  };
+  // One continuous profile joins the outer wall, rolled lip, and inner well.
+  const glass = new T.Mesh(lathe([
+    [0, -1.227], [0.79, -1.227], [0.88, -1.221], [0.934, -1.204],
+    [0.958, -1.174], [0.97, -1.12], [0.97, 1.65], [0.973, 1.676],
+    [0.970, 1.698], [0.960, 1.713], [0.945, glassTop],
+    [0.930, 1.713], [0.920, 1.698], [0.917, 1.677], [glassInnerRadius, 1.65],
+    [glassInnerRadius, glassFloor + 0.07], [0.909, glassFloor + 0.035],
+    [0.885, glassFloor + 0.01], [0.85, glassFloor], [0, glassFloor]
+  ]), glassMaterial);
+  glass.renderOrder = 4;
+  g.add(glass);
+
+  const strawBottom = new T.Vector3(0.07, -0.78, 0.26);
+  const strawTop = new T.Vector3(0.77, 2.16, 0.24);
+  const strawAxis = new T.Vector3().subVectors(strawTop, strawBottom);
+  const strawHalfLength = strawAxis.length() / 2;
+  const straw = new T.Mesh(lathe([
+    [0.062, -strawHalfLength], [0.065, -strawHalfLength + 0.006],
+    [0.065, strawHalfLength - 0.007], [0.061, strawHalfLength],
+    [0.049, strawHalfLength], [0.046, strawHalfLength - 0.007],
+    [0.046, -strawHalfLength + 0.006], [0.049, -strawHalfLength],
+    [0.062, -strawHalfLength]
+  ]), new T.MeshStandardMaterial({
+    color: 0xc0c5c0,
+    metalness: 0.82,
+    roughness: 0.31,
+    envMap: glassEnvironment,
+    envMapIntensity: 0.95
+  }));
+  straw.position.copy(strawBottom).lerp(strawTop, 0.5);
+  straw.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), strawAxis.normalize());
+  glass.add(straw);
+
+  const strawFoam = new T.Mesh(
+    new T.RingGeometry(0.065, 0.093, 36).rotateX(-Math.PI / 2),
+    new T.MeshBasicMaterial({ color: 0xf3d4a9, transparent: true, opacity: 0.45, depthWrite: false })
+  );
+  strawFoam.renderOrder = 3;
+  strawFoam.visible = false;
+  glass.add(strawFoam);
+
+  const coffeeWindowRim = new T.Mesh(
+    new T.RingGeometry(0.94, 0.992, 40, 1, -0.72, 1.44).rotateX(-Math.PI / 2),
+    new T.MeshBasicMaterial({ color: 0xf6c488, transparent: true, opacity: 0.30, depthWrite: false })
+  );
+  coffeeWindowRim.renderOrder = 3;
+  coffeeWindowRim.visible = false;
+  glass.add(coffeeWindowRim);
+
+  // Keep the droplets on the glass so they follow its rotation and visibility.
+  const dropletCount = 78;
+  const dropletMaterial = new T.MeshPhysicalMaterial({
+    color: 0xe0ebe6,
+    roughness: 0.12,
+    clearcoat: 1,
+    clearcoatRoughness: 0.085,
+    envMap: glassEnvironment,
+    transparent: true,
+    opacity: 1,
+    depthWrite: false
+  });
+  dropletMaterial.onBeforeCompile = shader => {
+    shader.uniforms.glassDaylight = glassDaylight;
+    shader.fragmentShader = "uniform float glassDaylight;\n" + shader.fragmentShader;
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <normal_fragment_maps>",
+      `#include <normal_fragment_maps>
+       float dropEdge = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0);
+       float glint = pow(max(0.0, dot(normal, normalize(vec3(-0.46, 0.59, 1.0)))), 32.0);
+       float dropShade = smoothstep(0.02, 0.78, -normal.y);
+       diffuseColor.a *= 0.05 + 0.31 * dropEdge + 0.38 * glint + glassDaylight * dropShade * 0.19;`
+    ).replace(
+      "#include <tonemapping_fragment>",
+      `gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.25, 0.19, 0.16), glassDaylight * dropShade * 0.74);
+       gl_FragColor.rgb += vec3(0.45) * glassDaylight * glint;
+       #include <tonemapping_fragment>`
+    );
+  };
+  const condensation = new T.InstancedMesh(new T.SphereGeometry(1, 8, 6), dropletMaterial, dropletCount);
+  const droplet = new T.Object3D();
+  const runningDroplets = [];
+  let condensationSeed = 184903;
+  function nextDropletSample() {
+    condensationSeed = (Math.imul(condensationSeed, 1664525) + 1013904223) >>> 0;
+    return condensationSeed / 4294967296;
+  }
+  for (let i = 0; i < dropletCount; i++) {
+    const angle = nextDropletSample() * Math.PI * 2;
+    const height = -0.9 + nextDropletSample() * 2.38;
+    const running = i === 13 || i === 39 || i === 65;
+    const radius = running ? 0.019 : 0.007 + nextDropletSample() ** 3 * 0.025;
+    const length = running ? 3.5 + nextDropletSample() * 1.4 : 0.9 + nextDropletSample() * 0.55;
+    droplet.position.set(Math.sin(angle) * 0.972, height, Math.cos(angle) * 0.972);
+    droplet.rotation.y = angle;
+    droplet.scale.set(radius, radius * length, radius * 0.48);
+    droplet.updateMatrix();
+    condensation.setMatrixAt(i, droplet.matrix);
+    if (running) runningDroplets.push({ index: i, angle, height, radius, length });
+  }
+  condensation.instanceMatrix.needsUpdate = true;
+  condensation.renderOrder = 5;
+  glass.add(condensation);
+
+  const coldBrewSwirls = makeColdBrewSwirlTexture();
+  const icedVolumeGeometry = new T.CylinderGeometry(glassRadius, glassRadius, 1, 72, 1, true);
+  const volumePositions = icedVolumeGeometry.attributes.position;
+  const volumeColors = [];
+  for (let i = 0; i < volumePositions.count; i++) {
+    const shade = 0.53 + (volumePositions.getY(i) + 0.5) * 0.32;
+    volumeColors.push(shade, shade, shade);
+  }
+  icedVolumeGeometry.setAttribute("color", new T.Float32BufferAttribute(volumeColors, 3));
+  const icedVolume = new T.Mesh(
+    icedVolumeGeometry,
+    new T.MeshStandardMaterial({ roughness: 0.34, vertexColors: true, envMapIntensity: 0.38 })
+  );
+  g.add(icedVolume);
+
+  const iceShape = new T.Shape();
+  iceShape.moveTo(-0.14, -0.19);
+  iceShape.lineTo(0.14, -0.19);
+  iceShape.quadraticCurveTo(0.19, -0.19, 0.19, -0.14);
+  iceShape.lineTo(0.19, 0.14);
+  iceShape.quadraticCurveTo(0.19, 0.19, 0.14, 0.19);
+  iceShape.lineTo(-0.14, 0.19);
+  iceShape.quadraticCurveTo(-0.19, 0.19, -0.19, 0.14);
+  iceShape.lineTo(-0.19, -0.14);
+  iceShape.quadraticCurveTo(-0.19, -0.19, -0.14, -0.19);
+  iceShape.closePath();
+  const iceGeometry = new T.ExtrudeGeometry(iceShape, {
+    depth: 0.29, curveSegments: 5, bevelEnabled: true,
+    bevelThickness: 0.075, bevelSize: 0.06, bevelSegments: 5
+  });
+  iceGeometry.center();
+  const iceVertices = iceGeometry.attributes.position;
+  for (let i = 0; i < iceVertices.count; i++) {
+    const x = iceVertices.getX(i);
+    const y = iceVertices.getY(i);
+    const z = iceVertices.getZ(i);
+    iceVertices.setXYZ(i,
+      x + Math.sin(y * 17 + z * 9) * 0.021,
+      y + Math.sin(z * 19 - x * 13) * 0.017,
+      z + Math.sin(x * 14 + y * 18) * 0.020
+    );
+  }
+  iceGeometry.computeVertexNormals();
+  const iceMaterial = new T.MeshPhysicalMaterial({
+    color: 0xbad9dd,
+    roughness: 0.12,
+    clearcoat: 1,
+    clearcoatRoughness: 0.065,
+    envMap: glassEnvironment,
+    envMapIntensity: 1.35,
+    transparent: true,
+    opacity: 0.29,
+    depthWrite: false
+  });
+  iceMaterial.onBeforeCompile = shader => {
+    shader.uniforms.glassDaylight = glassDaylight;
+    shader.fragmentShader = "uniform float glassDaylight;\n" + shader.fragmentShader;
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <normal_fragment_maps>",
+      `#include <normal_fragment_maps>
+       float iceEdge = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0);
+       diffuseColor.a += glassDaylight * iceEdge * 0.2;`
+    ).replace(
+      "#include <tonemapping_fragment>",
+      `gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.36, 0.31, 0.27), glassDaylight * iceEdge * 0.46);
+       #include <tonemapping_fragment>`
+    );
+  };
+  const ice = [[-0.46, -0.2], [0.34, -0.3], [0.12, 0.42]].map(([x, z], index) => {
+    const cube = new T.Mesh(iceGeometry, iceMaterial);
+    cube.position.set(x, glassFloor + 0.3, z);
+    cube.rotation.set(0.21 + index * 0.36, 0.34 + index * 0.68, 0.5 - index * 0.38);
+    cube.userData.rest = { x, z, tiltX: cube.rotation.x, tiltZ: cube.rotation.z };
+    cube.scale.set(1 - index * 0.08, 0.94 + index * 0.045, 0.9 + index * 0.07);
+    cube.renderOrder = 2;
+    g.add(cube);
+    return cube;
+  });
+
+  function setDrinkVessel(drink) {
+    const iced = drink.iced === true;
+    cupBody.visible = cupHandle.visible = saucer.visible = cupShadow.visible = !iced;
+    glass.visible = icedVolume.visible = glassContactShadow.visible = glassLightSpill.visible = iced;
+    saucerContactShadow.visible = !iced;
+    ice.forEach(cube => { cube.visible = iced; });
+    const hasMilkSwirls = drink.id === "coldbrew";
+    const volumeMaterial = icedVolume.material;
+    const nextMap = hasMilkSwirls ? coldBrewSwirls : null;
+    if (volumeMaterial.map !== nextMap) {
+      volumeMaterial.map = nextMap;
+      volumeMaterial.needsUpdate = true;
+    }
+    volumeMaterial.color.setHex(hasMilkSwirls ? 0xffffff : drink.colorHex);
+    stage.setAttribute("aria-label", iced
+      ? "Interactive tall glass of " + drink.name.toLowerCase() + " with ice on a wooden coaster"
+      : "Interactive terracotta cup of " + drink.name.toLowerCase() + " with steam on a ceramic saucer");
+  }
 
   const drinkTextures = {};
   let setCappuccinoArt;
@@ -968,6 +1329,7 @@ try {
   });
 
   let activeDrink = selectedDrink;
+  setDrinkVessel(activeDrink);
   const revealDuration = 1.1;
   if (activeDrink.id === "cappuccino") setCappuccinoArt(1);
   const emptyLevel = -0.10;
@@ -1034,6 +1396,7 @@ try {
 
   function applyPourDrink(drink) {
     activeDrink = drink;
+    setDrinkVessel(drink);
     if (drink.id === "cappuccino") {
       artElapsed = 0;
       setCappuccinoArt(calm ? 1 : 0);
@@ -1379,7 +1742,6 @@ try {
     spinOffset = lerp(spinOffset, targetSpin, dragBlend);
     tiltOffset = lerp(tiltOffset, targetTilt, dragBlend);
 
-    g.position.set(offsetX, kf.y + Math.sin(motionTime * 1.05) * 0.035, 0);
     g.scale.setScalar(scaleFactor);
     g.rotation.y = spinOffset + kf.rotY;
     g.rotation.x = tiltOffset;
@@ -1400,21 +1762,91 @@ try {
     }
     const flowTime = Math.max(0, pourElapsed - refillDelay);
     const fill = smoothstep(Math.min(1, flowTime / flowDuration));
+    const iced = activeDrink.iced === true;
+    const theme = rootEl.getAttribute("data-theme");
+    const daylight = theme ? theme === "light" : !systemDark.matches;
+    glassDaylight.value = daylight ? 1 : 0;
+    const coasterLift = iced && !embedded ? 0.24 : 0;
+    g.position.set(offsetX, kf.y + coasterLift + Math.sin(motionTime * 1.05) * 0.035, 0);
+    const vesselEmpty = iced ? liquidBase + 0.08 : emptyLevel;
+    const vesselFull = iced ? glassTop - 0.42 : fullLevel;
     liquid.position.y = pourElapsed < refillDelay
-      ? lerp(previousLevel, emptyLevel, smoothstep(pourElapsed / refillDelay))
-      : lerp(emptyLevel, fullLevel, fill);
-    // Follow the inner wall as the pour rises so the surface meets the ceramic.
+      ? lerp(previousLevel, vesselEmpty, smoothstep(pourElapsed / refillDelay))
+      : lerp(vesselEmpty, vesselFull, fill);
     const liquidHeight = liquid.position.y;
-    const wallIndex = cupProfile.findIndex(([radius, height], index) =>
-      index > 22 && height <= liquidHeight
-    );
-    const [upperRadius, upperHeight] = cupProfile[wallIndex - 1];
-    const [lowerRadius, lowerHeight] = cupProfile[wallIndex];
-    const wallProgress = (liquidHeight - lowerHeight) / (upperHeight - lowerHeight);
-    const liquidRadius = lowerRadius + (upperRadius - lowerRadius) * wallProgress;
-    liquid.scale.set(liquidRadius + 0.004, liquidRadius + 0.004, 1);
+    let liquidRadius = glassRadius;
+    if (iced) {
+      const lightX = Math.cos(g.rotation.y);
+      const lightZ = Math.sin(g.rotation.y);
+      glassContactShadow.material.opacity = daylight ? 0.49 : 0.76;
+      glassContactShadow.material.color.setHex(daylight ? 0x583c2b : 0x211108);
+      glassContactShadow.position.x = daylight ? -0.19 * lightX : 0;
+      glassContactShadow.position.z = daylight ? -0.19 * lightZ : 0;
+      glassLightSpill.position.x = daylight ? -0.13 * lightX : 0.64;
+      glassLightSpill.position.z = daylight ? -0.13 * lightZ : -0.38;
+      glassLightSpill.material.opacity = daylight ? 0.12 : 0.16;
+      // The textured surface is the only top cap; the sidewall clears the glass well.
+      if (!calm) {
+        for (const { index, angle, height, radius, length } of runningDroplets) {
+          const progress = (t * 0.19 + index * 0.137) % 1;
+          const fade = smoothstep(Math.min(1, progress * 8, (1 - progress) * 8));
+          droplet.position.set(Math.sin(angle) * 0.972, height - progress * 0.21, Math.cos(angle) * 0.972);
+          droplet.rotation.y = angle;
+          droplet.scale.set(radius * fade, radius * length * fade, radius * 0.48 * fade);
+          droplet.updateMatrix();
+          condensation.setMatrixAt(index, droplet.matrix);
+        }
+        condensation.instanceMatrix.needsUpdate = true;
+      }
+      const depth = liquidHeight - liquidBase;
+      icedVolume.position.y = liquidBase + depth / 2;
+      icedVolume.scale.y = depth;
+      // Build motion after the stream reaches the ice, then ease it to rest.
+      const impact = smoothstep(Math.max(0, Math.min(1, (flowTime - 0.18) / 0.28)));
+      const settle = smoothstep(Math.max(0, Math.min(1, (flowTime - flowDuration) / settleDuration)));
+      const motion = calm ? 0 : impact * (1 - settle);
+      ice.forEach((cube, index) => {
+        const rest = cube.userData.rest;
+        const phase = flowTime * (7.5 + index * 0.9) + index * 2.1;
+        const sway = Math.sin(phase) * motion;
+        const rock = Math.cos(phase * 0.81) * motion;
+        cube.position.set(
+          rest.x + sway * 0.065,
+          Math.max(glassFloor + 0.33, liquidHeight - (daylight ? 0.095 : 0.155) + rock * 0.035 - (index - 1) * 0.023),
+          rest.z + rock * 0.05
+        );
+        cube.rotation.x = rest.tiltX + rock * 0.16;
+        cube.rotation.z = rest.tiltZ + sway * 0.19;
+      });
+    } else {
+      // Follow the ceramic inner wall as the pour rises.
+      const wallIndex = cupProfile.findIndex(([, height], index) =>
+        index > 22 && height <= liquidHeight
+      );
+      const [upperRadius, upperHeight] = cupProfile[wallIndex - 1];
+      const [lowerRadius, lowerHeight] = cupProfile[wallIndex];
+      const wallProgress = (liquidHeight - lowerHeight) / (upperHeight - lowerHeight);
+      liquidRadius = lowerRadius + (upperRadius - lowerRadius) * wallProgress + 0.004;
+    }
+    liquid.scale.set(liquidRadius, liquidRadius, 1);
     liquid.rotation.z = t * 0.06;
     animateLiquidSurface(dt);
+    coffeeWindowRim.visible = iced && daylight;
+    if (coffeeWindowRim.visible) {
+      coffeeWindowRim.position.y = liquidHeight + 0.008;
+      coffeeWindowRim.rotation.y = -g.rotation.y;
+      coffeeWindowRim.scale.set(liquidRadius, 1, liquidRadius);
+    }
+    strawFoam.visible = iced && liquidHeight > strawBottom.y;
+    if (strawFoam.visible) {
+      const progress = (liquidHeight - strawBottom.y) / (strawTop.y - strawBottom.y);
+      const x = lerp(strawBottom.x, strawTop.x, progress);
+      const z = lerp(strawBottom.z, strawTop.z, progress);
+      const u = x / liquidRadius;
+      const v = -z / liquidRadius;
+      const swell = Math.max(0, 1 - u * u - v * v) * (sloshX.height * u + sloshY.height * v) * 2.4;
+      strawFoam.position.set(x, liquidHeight + swell + 0.005, z);
+    }
 
     // The leading edge falls into the cup, then the tail follows as the flow shuts off.
     const fallTime = 0.18;
@@ -1510,6 +1942,8 @@ try {
     steamOrigin.set(0, liquid.position.y + 0.09, 0);
     g.localToWorld(steamOrigin);
     steam.forEach(wisp => {
+      wisp.visible = !iced;
+      if (iced) return;
       const { offset, lane, curl } = wisp.userData;
       const age = (offset + t * (0.19 + lane * 0.017)) % 1;
       const spread = age * age;
@@ -1598,4 +2032,5 @@ try {
 
   window.addEventListener("scroll", onScroll, { passive: true });
   updateCurtain();
+})();
 })();

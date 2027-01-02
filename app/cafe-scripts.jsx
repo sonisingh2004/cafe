@@ -13,7 +13,7 @@ export default function CafeScripts() {
         onReady={() => setThreeSettled(true)}
         onError={() => setThreeSettled(true)}
       />
-      {threeSettled && <Script src="/cafe.js" />}
+      {threeSettled && <Script src="/cafe.js?v=6" />}
     </>
   );
 }

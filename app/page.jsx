@@ -118,26 +118,26 @@ export default function Home() {
         <div className="grounds-curtain pointer-events-none relative z-[3] my-[-38px] flex h-[76px] items-center justify-center overflow-hidden" id="grounds-curtain" aria-hidden="true"></div>
 
         {/* Interactive Brewing Menu Section */}
-        <section id="menu" className="band relative z-[2] py-[76px] [border-top:1px_solid_var(--line)] phone:py-[56px]">
+        <section id="menu" className="band relative z-[2] bg-cafe-bg py-[76px] [border-top:1px_solid_var(--line)] phone:py-[56px]">
           <div className="container">
-            <div className="section-head mb-[36px] flex flex-wrap items-end justify-between gap-[18px]">
+            <div className="section-head mb-[32px] flex flex-wrap items-end justify-between gap-[18px]">
               <div>
-                <span className="eyebrow mb-[12px] inline-flex items-center gap-[8px] text-[0.78rem] font-bold tracking-[0.1em] uppercase text-cafe-brass before:inline-block before:h-[1.5px] before:w-[18px] before:bg-cafe-brass">Interactive Pour Bar</span>
+                <span className="eyebrow mb-[12px] inline-flex items-center gap-[8px] text-[0.78rem] font-bold tracking-[0.1em] uppercase text-cafe-brass before:inline-block before:h-[1.5px] before:w-[18px] before:bg-cafe-brass">The Pour Bar</span>
                 <h2>What’s brewing</h2>
-                <p className="sub mt-[10px] max-w-[52ch] text-cafe-muted">Click any drink below to change what is poured into the 3D cup above—complete with crema texture, latte art, and steam.</p>
+                <p className="sub mt-[10px] max-w-[46ch] text-cafe-muted">Slow-brewed to order. Select any drink to pour it into the cup.</p>
               </div>
+              <p id="now" className="text-[0.88rem] font-medium text-cafe-muted" aria-live="polite">In the cup now: filter coffee.</p>
             </div>
 
-            <div className="menu-controls mb-[24px] flex flex-wrap items-center justify-between gap-[14px]">
+            <div className="menu-controls mb-[28px] flex flex-wrap items-center justify-between gap-[14px]">
               <div className="filter-tabs inline-flex flex-wrap gap-[6px] rounded-[999px] bg-cafe-alt p-[5px] [border:1px_solid_var(--line)] phone:grid phone:w-full phone:grid-cols-3 phone:gap-[4px] phone:rounded-[18px]" role="tablist" aria-label="Filter drinks by category">
                 <button type="button" className="tab-btn" role="tab" aria-selected="true" data-filter="all">All Drinks</button>
                 <button type="button" className="tab-btn" role="tab" aria-selected="false" data-filter="coffee">Espresso &amp; Filter</button>
                 <button type="button" className="tab-btn" role="tab" aria-selected="false" data-filter="tea">Tea &amp; Botanicals</button>
               </div>
-              <p id="now" className="rounded-[999px] bg-cafe-brass-soft px-[15px] py-[8px] text-[0.9rem] font-semibold text-cafe-brass" aria-live="polite">In the cup now: filter coffee.</p>
             </div>
 
-            <div className="drinks-grid grid grid-cols-[repeat(auto-fill,minmax(310px,1fr))] gap-[16px]" id="list"></div>
+            <div className="drinks-grid grid grid-cols-[repeat(auto-fill,minmax(310px,1fr))] gap-[18px]" id="list"></div>
           </div>
         </section>
 
