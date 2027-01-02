@@ -37,12 +37,43 @@ if (dateInput) dateInput.valueAsDate = new Date();
 
 document.getElementById("reserve-form").addEventListener("submit", (e) => {
   e.preventDefault();
+  const whatsappNumber = (e.currentTarget.dataset.whatsapp || "").replace(/\D/g, "");
   const name = document.getElementById("res-name").value.trim() || "Guest";
+  const email = document.getElementById("res-email").value.trim();
+  const date = document.getElementById("res-date").value;
   const time = document.getElementById("res-time").value;
   const guests = document.getElementById("res-guests").value;
   const seat = document.getElementById("res-seat").value;
+  const notes = document.getElementById("res-notes").value.trim();
+
+  const lines = [
+    "Hello Monsoon Cup Café! I'd like to reserve a table:",
+    `• Name: ${name}`,
+    email ? `• Email: ${email}` : null,
+    date ? `• Date: ${date}` : null,
+    `• Time: ${time}`,
+    `• Guests: ${guests} ${guests === "1" ? "guest" : "guests"}`,
+    `• Seating: ${seat}`,
+    notes ? `• Note: ${notes}` : null
+  ].filter(Boolean);
+
+  const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
+  window.open(waUrl, "_blank", "noopener,noreferrer");
+
   const msg = document.getElementById("reserve-msg");
-  msg.textContent = `Table reserved for ${name} (${guests} ${guests === "1" ? "guest" : "guests"}) at ${time} — ${seat}. We’ll keep the kettle warm!`;
+  msg.textContent = "";
+  msg.append(
+    `Table request prepared for ${name} (${guests} ${guests === "1" ? "guest" : "guests"}) at ${time} — ${seat}. `,
+  );
+  const link = document.createElement("a");
+  link.href = waUrl;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Send on WhatsApp →";
+  link.style.fontWeight = "700";
+  link.style.textDecoration = "underline";
+  msg.append(link);
+
   msg.classList.add("show");
   e.target.reset();
   if (dateInput) dateInput.valueAsDate = new Date();
@@ -57,134 +88,63 @@ document.getElementById("newsletter-form").addEventListener("submit", (e) => {
 });
 
 // ---------------------------------------------------------------------------
-// 3. Interactive Vinyl Record Player (Web Audio Rain + Crackle + Warm Pad)
+// 3. Interactive Vinyl Record Player (Café Jazz MP3 Track)
 // ---------------------------------------------------------------------------
 (function initVinylPlayer() {
   const vinylBtn = document.getElementById("vinyl-btn");
   const vinylPlayer = document.getElementById("vinyl-player");
   const statusText = document.getElementById("vinyl-status-text");
   const hintText = document.getElementById("vinyl-hint");
+  if (!vinylBtn || !vinylPlayer || !statusText || !hintText) return;
 
-  let audioCtx = null;
-  let masterGain = null;
+  const track = new Audio("/cafe-music.mp3?v=2");
+  track.loop = true;
+  track.preload = "auto";
+  track.volume = 0;
+
   let isPlaying = false;
+  let fadeRaf = null;
 
-  function buildAmbientAudio() {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return null;
+  function fadeVolume(target, durationMs, onDone) {
+    if (fadeRaf) cancelAnimationFrame(fadeRaf);
+    const startVol = track.volume;
+    const startTime = performance.now();
 
-    const ctx = new AudioCtx();
-    const master = ctx.createGain();
-    master.gain.setValueAtTime(0.0001, ctx.currentTime);
-    master.connect(ctx.destination);
-
-    // 1) Cozy Monsoon Rain (filtered pink-ish noise buffer)
-    const bufferSize = ctx.sampleRate * 3;
-    const rainBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const rainData = rainBuffer.getChannelData(0);
-    let b0 = 0, b1 = 0, b2 = 0;
-    for (let i = 0; i < bufferSize; i++) {
-      const white = Math.random() * 2 - 1;
-      b0 = 0.997 * b0 + white * 0.029;
-      b1 = 0.985 * b1 + white * 0.032;
-      b2 = 0.950 * b2 + white * 0.048;
-      rainData[i] = (b0 + b1 + b2 + white * 0.08) * 0.55;
+    function step(now) {
+      const t = Math.min(1, (now - startTime) / durationMs);
+      track.volume = Math.max(0, Math.min(1, startVol + (target - startVol) * t));
+      if (t < 1) {
+        fadeRaf = requestAnimationFrame(step);
+      } else {
+        fadeRaf = null;
+        if (onDone) onDone();
+      }
     }
-
-    const rainSrc = ctx.createBufferSource();
-    rainSrc.buffer = rainBuffer;
-    rainSrc.loop = true;
-
-    const rainFilter = ctx.createBiquadFilter();
-    rainFilter.type = "bandpass";
-    rainFilter.frequency.value = 920;
-    rainFilter.Q.value = 0.55;
-
-    const rainGain = ctx.createGain();
-    rainGain.gain.value = 0.34;
-
-    rainSrc.connect(rainFilter);
-    rainFilter.connect(rainGain);
-    rainGain.connect(master);
-    rainSrc.start();
-
-    // 2) Soft Vinyl Crackle (sparse gentle dust pops)
-    const crackleBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-    const crackleData = crackleBuffer.getChannelData(0);
-    for (let i = 0; i < crackleData.length; i++) {
-      crackleData[i] = Math.random() > 0.9986 ? (Math.random() * 2 - 1) * 0.45 : 0;
-    }
-
-    const crackleSrc = ctx.createBufferSource();
-    crackleSrc.buffer = crackleBuffer;
-    crackleSrc.loop = true;
-
-    const crackleFilter = ctx.createBiquadFilter();
-    crackleFilter.type = "highpass";
-    crackleFilter.frequency.value = 2100;
-
-    const crackleGain = ctx.createGain();
-    crackleGain.gain.value = 0.28;
-
-    crackleSrc.connect(crackleFilter);
-    crackleFilter.connect(crackleGain);
-    crackleGain.connect(master);
-    crackleSrc.start();
-
-    // 3) Subtle Warm Ambient Pad (soft low-passed Fmaj7 drone)
-    const padFilter = ctx.createBiquadFilter();
-    padFilter.type = "lowpass";
-    padFilter.frequency.value = 380;
-
-    const padGain = ctx.createGain();
-    padGain.gain.value = 0.09;
-
-    padFilter.connect(padGain);
-    padGain.connect(master);
-
-    [174.61, 220.00, 261.63, 329.63].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      osc.type = i % 2 === 0 ? "sine" : "triangle";
-      osc.frequency.value = freq;
-      osc.detune.value = (i - 1.5) * 3.5;
-      osc.connect(padFilter);
-      osc.start();
-    });
-
-    return { ctx, master };
+    fadeRaf = requestAnimationFrame(step);
   }
 
   vinylBtn.addEventListener("click", async () => {
     try {
-      if (!audioCtx) {
-        const built = buildAmbientAudio();
-        if (built) {
-          audioCtx = built.ctx;
-          masterGain = built.master;
-        }
-      }
-
       isPlaying = !isPlaying;
       vinylBtn.setAttribute("aria-pressed", isPlaying ? "true" : "false");
       vinylPlayer.classList.toggle("is-playing", isPlaying);
 
       if (isPlaying) {
-        if (audioCtx && audioCtx.state === "suspended") await audioCtx.resume();
-        if (masterGain && audioCtx) {
-          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-          masterGain.gain.setTargetAtTime(0.42, audioCtx.currentTime, 0.35);
-        }
-        statusText.textContent = "Playing · Rain & Vinyl";
+        await track.play();
+        fadeVolume(0.55, 450);
+        statusText.textContent = "Playing · Café Piano";
         hintText.textContent = "Tap disc to pause";
       } else {
-        if (masterGain && audioCtx) {
-          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-          masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.25);
-        }
+        fadeVolume(0, 300, () => {
+          if (!isPlaying) track.pause();
+        });
         statusText.textContent = "Paused · Click disc";
-        hintText.textContent = "Tap to play rain & vinyl";
+        hintText.textContent = "Tap to play café music";
       }
     } catch (err) {
+      isPlaying = false;
+      vinylBtn.setAttribute("aria-pressed", "false");
+      vinylPlayer.classList.remove("is-playing");
       statusText.textContent = "Audio unavailable";
     }
   });

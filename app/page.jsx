@@ -280,7 +280,7 @@ export default function Home() {
                       <span id="vinyl-status-text">Paused · Click disc</span>
                     </div>
                     <div className="vinyl-title font-editorial text-[0.98rem] text-cafe-ink">33⅓ RPM Side A</div>
-                    <div className="vinyl-hint text-[0.8rem] text-cafe-muted" id="vinyl-hint">Tap to play rain &amp; vinyl</div>
+                    <div className="vinyl-hint text-[0.8rem] text-cafe-muted" id="vinyl-hint">Tap to play café music</div>
                   </div>
                 </div>
               </div>
@@ -382,7 +382,7 @@ export default function Home() {
               <h3>Reserve a Table</h3>
               <p className="form-sub">Save your favorite corner seat for coffee, work, or a rainy-day catch-up.</p>
 
-              <form id="reserve-form">
+              <form id="reserve-form" data-whatsapp={process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919876543210"}>
                 <div className="form-grid phone:grid-cols-[1fr] grid grid-cols-[1fr_1fr] gap-[14px]">
                   <div className="field flex flex-col gap-[6px]">
                     <label htmlFor="res-name">Full Name</label>

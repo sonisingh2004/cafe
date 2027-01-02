@@ -462,6 +462,10 @@
     @apply w-full rounded-[12px] bg-cafe-bg px-[14px] py-[11px] font-cafe text-[0.95rem] leading-[1.4] font-medium text-cafe-ink [border:1px_solid_var(--line-strong)] [transition:border-color_.2s_ease,box-shadow_.2s_ease];
   }
 
+  .field textarea {
+    @apply resize-none;
+  }
+
   .field input:focus,
   .field select:focus,
   .field textarea:focus {
